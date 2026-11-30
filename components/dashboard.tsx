@@ -1,0 +1,713 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { WalletFlag, TokenTradeEvent } from "@/types";
+
+type AnalyzeType = "token" | "wallet";
+
+type WalletResult = {
+  walletAddress: string;
+  history: TokenTradeEvent[];
+  flag: WalletFlag;
+  reason: string;
+  historySource: string;
+};
+
+type TokenResponse = {
+  type: "token";
+  tokenAddress: string;
+  hours: number;
+  buyers: WalletResult[];
+};
+
+type WalletResponse = WalletResult & { type: "wallet" };
+type AnalyzeResponse = TokenResponse | WalletResponse;
+
+const flagStyles: Record<WalletFlag, string> = {
+  green: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
+  yellow: "border-amber-300/20 bg-amber-300/10 text-amber-200",
+  red: "border-rose-400/20 bg-rose-400/10 text-rose-300",
+  unknown: "border-slate-400/20 bg-slate-400/10 text-slate-300",
+};
+
+const flagLabels: Record<WalletFlag, string> = {
+  green: "Green",
+  yellow: "Yellow",
+  red: "Red",
+  unknown: "Unrated",
+};
+
+function FlagBadge({ flag }: { flag: WalletFlag }) {
+  return (
+    <Badge className={`gap-1.5 ${flagStyles[flag]}`}>
+      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+      {flagLabels[flag]}
+    </Badge>
+  );
+}
+
+function shorten(value: string, start = 6, end = 4) {
+  return `${value.slice(0, start)}…${value.slice(-end)}`;
+}
+
+function formatDate(timestamp: number | undefined) {
+  if (timestamp === undefined || !Number.isFinite(timestamp))
+    return "No activity";
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(timestamp * 1000));
+}
+
+function CopyButton({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1400);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-7 text-muted-foreground hover:text-foreground"
+      aria-label={copied ? "Address copied" : "Copy address"}
+      title={copied ? "Copied" : "Copy address"}
+      onClick={(event) => {
+        event.stopPropagation();
+        void copy();
+      }}
+    >
+      {copied ? <CheckIcon /> : <CopyIcon />}
+    </Button>
+  );
+}
+
+function MiniTradeChart({ history }: { history: TokenTradeEvent[] }) {
+  const data = useMemo(
+    () =>
+      [...history]
+        .sort((a, b) => a.timestamp - b.timestamp)
+        .slice(-10)
+        .map((event, index) => ({
+          index: index + 1,
+          signal: event.side === "buy" ? 1 : -1,
+          side: event.side,
+          timestamp: event.timestamp,
+          token: event.tokenAddress,
+        })),
+    [history],
+  );
+
+  if (!data.length) {
+    return (
+      <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
+        No transaction history available
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-36 w-full rounded-lg border border-border bg-background/60 p-3">
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-xs font-medium text-muted-foreground">
+          Last {data.length} transfers
+        </p>
+        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <i className="size-1.5 rounded-full bg-emerald-400" />
+            Inbound
+          </span>
+          <span className="flex items-center gap-1.5">
+            <i className="size-1.5 rounded-full bg-rose-400" />
+            Outbound
+          </span>
+        </div>
+      </div>
+      <ResponsiveContainer width="100%" height="78%">
+        <LineChart
+          data={data}
+          margin={{ top: 4, right: 6, left: 0, bottom: 0 }}
+        >
+          <CartesianGrid
+            vertical={false}
+            stroke="hsl(220 13% 18%)"
+            strokeDasharray="3 3"
+          />
+          <XAxis dataKey="index" hide />
+          <YAxis
+            domain={[-1, 1]}
+            ticks={[-1, 1]}
+            tickFormatter={(value) => (value === 1 ? "In" : "Out")}
+            width={28}
+            tick={{ fill: "hsl(215 11% 62%)", fontSize: 10 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <ReferenceLine y={0} stroke="hsl(220 13% 24%)" />
+          <Tooltip
+            contentStyle={{
+              background: "hsl(224 17% 9%)",
+              border: "1px solid hsl(220 13% 18%)",
+              borderRadius: 8,
+              fontSize: 12,
+            }}
+            labelFormatter={(_, payload) =>
+              payload?.[0] ? formatDate(payload[0].payload.timestamp) : ""
+            }
+            formatter={(value) => [
+              value === 1 ? "Inbound transfer" : "Outbound transfer",
+              "Direction",
+            ]}
+          />
+          <Line
+            dataKey="signal"
+            type="linear"
+            stroke="hsl(157 68% 43%)"
+            strokeWidth={2}
+            dot={{ r: 3, fill: "hsl(157 68% 43%)", strokeWidth: 0 }}
+            activeDot={{ r: 5 }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+function LoadingState({ type }: { type: AnalyzeType }) {
+  return (
+    <section className="mt-8 animate-pulse rounded-xl border border-border bg-card">
+      <div className="border-b border-border px-5 py-4">
+        <div className="h-4 w-40 rounded bg-muted" />
+        <div className="mt-2 h-3 w-64 rounded bg-muted" />
+      </div>
+      {type === "token" ? (
+        <div className="space-y-4 p-5">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div key={index} className="grid grid-cols-4 gap-4">
+              <div className="h-4 w-32 rounded bg-muted" />
+              <div className="h-5 w-16 rounded-full bg-muted" />
+              <div className="h-4 w-40 rounded bg-muted" />
+              <div className="h-4 w-28 rounded bg-muted" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-4 p-5">
+          <div className="h-24 rounded-lg bg-muted" />
+          <div className="h-5 w-full rounded bg-muted" />
+          <div className="h-5 w-4/5 rounded bg-muted" />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function TokenResults({ data }: { data: TokenResponse }) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const buyers = useMemo(
+    () =>
+      [...data.buyers].sort(
+        (a, b) => latestActivity(b.history) - latestActivity(a.history),
+      ),
+    [data.buyers],
+  );
+
+  if (buyers.length === 0) {
+    return (
+      <EmptyState
+        title="No recent buyers found"
+        detail={`No wallets bought this token in the last ${data.hours} hours.`}
+      />
+    );
+  }
+
+  return (
+    <section className="mt-8 overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <div>
+          <h2 className="text-sm font-semibold">Recent buyers</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Wallet behavior from up to 20 recent buyers
+          </p>
+        </div>
+        <Badge variant="outline" className="font-mono text-muted-foreground">
+          {shorten(data.tokenAddress, 8, 6)}
+        </Badge>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[740px] border-collapse text-left">
+          <thead>
+            <tr className="border-b border-border text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+              <th className="px-5 py-3 font-medium">Address</th>
+              <th className="px-4 py-3 font-medium">Flag</th>
+              <th className="px-4 py-3 font-medium">Reason</th>
+              <th className="px-5 py-3 font-medium">Last activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {buyers.map((buyer) => {
+              const isOpen = expanded === buyer.walletAddress;
+              const activity = latestActivity(buyer.history);
+              return (
+                <FragmentRow
+                  key={buyer.walletAddress}
+                  buyer={buyer}
+                  expanded={isOpen}
+                  activity={activity}
+                  onToggle={() =>
+                    setExpanded(isOpen ? null : buyer.walletAddress)
+                  }
+                />
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div className="border-t border-border px-5 py-3 text-[11px] leading-relaxed text-muted-foreground">
+        Flags use ERC-20 transfer directions as a proxy. Transfers are not
+        necessarily swaps or sales.
+      </div>
+    </section>
+  );
+}
+
+function FragmentRow({
+  buyer,
+  expanded,
+  activity,
+  onToggle,
+}: {
+  buyer: WalletResult;
+  expanded: boolean;
+  activity: number;
+  onToggle: () => void;
+}) {
+  return (
+    <>
+      <tr
+        className="cursor-pointer border-b border-border/70 transition-colors hover:bg-accent/50"
+        aria-expanded={expanded}
+        onClick={onToggle}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onToggle();
+          }
+        }}
+        tabIndex={0}
+      >
+        <td className="px-5 py-4">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-xs text-foreground">
+              {shorten(buyer.walletAddress)}
+            </span>
+            <CopyButton value={buyer.walletAddress} />
+          </div>
+        </td>
+        <td className="px-4 py-4">
+          <FlagBadge flag={buyer.flag} />
+        </td>
+        <td
+          className="max-w-[280px] truncate px-4 py-4 text-xs text-muted-foreground"
+          title={buyer.reason}
+        >
+          {buyer.reason}
+        </td>
+        <td className="px-5 py-4 text-xs text-muted-foreground">
+          {formatDate(activity || undefined)}
+        </td>
+      </tr>
+      {expanded && (
+        <tr className="border-b border-border bg-background/50">
+          <td colSpan={4} className="px-5 py-4">
+            <MiniTradeChart history={buyer.history} />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+function WalletResults({ data }: { data: WalletResponse }) {
+  const tokens = useMemo(() => {
+    const latestByToken = new Map<string, TokenTradeEvent>();
+    for (const event of data.history) {
+      const key = event.tokenAddress.toLowerCase();
+      const previous = latestByToken.get(key);
+      if (!previous || event.timestamp > previous.timestamp)
+        latestByToken.set(key, event);
+    }
+    return [...latestByToken.values()]
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 10);
+  }, [data.history]);
+
+  return (
+    <section className="mt-8 space-y-5">
+      <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+              Wallet assessment
+            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <FlagBadge flag={data.flag} />
+              <span className="font-mono text-xs text-muted-foreground">
+                {shorten(data.walletAddress, 8, 6)}
+              </span>
+              <CopyButton value={data.walletAddress} />
+            </div>
+          </div>
+          <p className="max-w-lg text-sm leading-relaxed text-foreground/85">
+            {data.reason}
+          </p>
+        </div>
+        <p className="mt-5 border-t border-border pt-4 text-[11px] leading-relaxed text-muted-foreground">
+          {data.historySource}
+        </p>
+      </div>
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="border-b border-border px-5 py-4">
+          <h2 className="text-sm font-semibold">Recent tokens</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Latest token transfers grouped by token contract
+          </p>
+        </div>
+        {tokens.length === 0 ? (
+          <div className="px-5 py-10 text-center">
+            <p className="text-sm font-medium">No token history found</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              This wallet has no ERC-20 transfer records in the provider
+              response.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-border">
+            {tokens.map((event) => (
+              <li
+                key={event.tokenAddress}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs">
+                    {shorten(event.tokenAddress, 8, 6)}
+                  </span>
+                  <CopyButton value={event.tokenAddress} />
+                </div>
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <Badge
+                    variant="outline"
+                    className={
+                      event.side === "buy"
+                        ? "border-emerald-400/20 text-emerald-300"
+                        : "border-rose-400/20 text-rose-300"
+                    }
+                  >
+                    {event.side === "buy" ? "Inbound" : "Outbound"}
+                  </Badge>
+                  <time>{formatDate(event.timestamp)}</time>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="border-t border-border px-5 py-3 text-[11px] leading-relaxed text-muted-foreground">
+          Transfer direction is shown as inbound/outbound; it does not prove a
+          buy or sell.
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EmptyState({ title, detail }: { title: string; detail: string }) {
+  return (
+    <div className="mt-8 rounded-xl border border-dashed border-border bg-card/60 px-6 py-14 text-center">
+      <div className="mx-auto flex size-10 items-center justify-center rounded-full border border-border bg-muted text-muted-foreground">
+        <SearchIcon />
+      </div>
+      <h2 className="mt-4 text-sm font-semibold">{title}</h2>
+      <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+        {detail}
+      </p>
+    </div>
+  );
+}
+
+function latestActivity(history: TokenTradeEvent[]) {
+  return history.reduce(
+    (latest, event) => Math.max(latest, event.timestamp),
+    0,
+  );
+}
+
+export function Dashboard() {
+  const [mode, setMode] = useState<AnalyzeType>("token");
+  const [address, setAddress] = useState("");
+  const [result, setResult] = useState<AnalyzeResponse | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    setResult(null);
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: address.trim(), type: mode }),
+      });
+      const payload = await response.json();
+      if (!response.ok)
+        throw new Error(
+          payload.error || "The analysis request could not be completed.",
+        );
+      setResult(payload as AnalyzeResponse);
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to reach the analysis service. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="min-h-screen px-4 pb-16 sm:px-6">
+      <div className="mx-auto max-w-6xl">
+        <header className="flex h-16 items-center justify-between border-b border-border/80">
+          <a
+            href="#top"
+            className="flex items-center gap-2.5"
+            aria-label="YUNI home"
+          >
+            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+              Y
+            </span>
+            <span className="text-sm font-semibold tracking-wide">YUNI</span>
+          </a>
+          <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground">
+            <span className="size-1.5 rounded-full bg-emerald-400" />
+            Ethereum mainnet
+          </div>
+        </header>
+
+        <section
+          id="top"
+          className="mx-auto max-w-3xl pb-5 pt-14 text-center sm:pt-20"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+            On-chain wallet analytics
+          </p>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Follow the wallets behind a token
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Review recent token buyers and see how their past transfer activity
+            measures up.
+          </p>
+        </section>
+
+        <section className="mx-auto max-w-3xl rounded-xl border border-border bg-card p-4 shadow-2xl shadow-black/10 sm:p-5">
+          <div
+            className="mb-4 flex w-fit rounded-lg border border-border bg-background p-1"
+            role="tablist"
+            aria-label="Analysis type"
+          >
+            {(["token", "wallet"] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                aria-selected={mode === item}
+                onClick={() => setMode(item)}
+                className={`rounded-md px-4 py-2 text-xs font-medium capitalize transition-colors ${mode === item ? "bg-accent text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+          <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
+            <label htmlFor="address" className="sr-only">
+              {mode === "token" ? "Token contract address" : "Wallet address"}
+            </label>
+            <Input
+              id="address"
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+              placeholder={
+                mode === "token"
+                  ? "Token contract · 0x…"
+                  : "Wallet address · 0x…"
+              }
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={Boolean(error)}
+              className="h-11 flex-1 border-border bg-background font-mono text-xs placeholder:font-sans placeholder:text-muted-foreground/70"
+            />
+            <Button
+              type="submit"
+              disabled={loading || !address.trim()}
+              className="h-11 min-w-32"
+            >
+              {loading ? <SpinnerIcon /> : <SearchIcon />}
+              {loading ? "Analyzing" : "Analyze"}
+            </Button>
+          </form>
+          <p className="mt-3 text-[11px] text-muted-foreground">
+            Paste an Ethereum {mode === "token" ? "token contract" : "wallet"}{" "}
+            address. Analysis may take a few seconds.
+          </p>
+        </section>
+
+        {loading && <LoadingState type={mode} />}
+        {!loading && error && (
+          <div
+            role="alert"
+            className="mt-8 flex items-start gap-3 rounded-xl border border-rose-400/20 bg-rose-400/5 p-4"
+          >
+            <span className="mt-0.5 text-rose-300">
+              <AlertIcon />
+            </span>
+            <div>
+              <h2 className="text-sm font-medium text-rose-200">
+                Couldn’t complete the analysis
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-rose-100/70">
+                {error}
+              </p>
+            </div>
+          </div>
+        )}
+        {!loading && result?.type === "token" && <TokenResults data={result} />}
+        {!loading && result?.type === "wallet" && (
+          <WalletResults data={result} />
+        )}
+
+        <footer className="mx-auto mt-14 max-w-3xl border-t border-border/70 pt-5 text-center text-[11px] leading-relaxed text-muted-foreground">
+          Wallet flags are heuristic signals based on public ERC-20 transfer
+          history, not financial advice or verified trade execution.
+        </footer>
+      </div>
+    </main>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      aria-hidden="true"
+    >
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="m5 12 4 4L19 6" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </svg>
+  );
+}
+
+function SpinnerIcon() {
+  return (
+    <svg
+      className="animate-spin"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        stroke="currentColor"
+        strokeOpacity=".25"
+        strokeWidth="3"
+      />
+      <path
+        d="M21 12a9 9 0 0 0-9-9"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function AlertIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v5m0 3h.01" />
+    </svg>
+  );
+}
