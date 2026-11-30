@@ -1,0 +1,2706 @@
+{
+  "EVM": {
+    "DEXTrades": [
+      {
+        "Block": {
+          "Number": "26523794",
+          "Time": "2026-11-29T22:06:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.003520683534883520",
+            "Currency": {
+              "SmartContract": "0x0000000000000000000000000000000000000000",
+              "Symbol": "ETH"
+            }
+          },
+          "Sell": {
+            "Amount": "1689398.582041311711678657",
+            "Buyer": "0xfb2a0400fea98b5efcdf3d8e80b78e726dd48742",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x979159f671779a9be573c8a1217ddbe9990e24f9",
+          "Hash": "0x0505e3e5e45dba948228a02ee2cd891275ade006863239cae3f88d623b381880"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523784",
+          "Time": "2026-11-29T22:04:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.077195616311967941",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "37036400.711266292484652675",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0xdaa2d17fab606bacb8baca4c2ae1779c5ab97cc1c3c1ddcb188889389edb120d"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523784",
+          "Time": "2026-11-29T22:04:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.094350197714627484",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "45275102.419167297766885615",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0xdaa2d17fab606bacb8baca4c2ae1779c5ab97cc1c3c1ddcb188889389edb120d"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523781",
+          "Time": "2026-11-29T22:04:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.016804462658305047",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "8066727.020395982335471365",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0xa4e39f5643381c83ecd20e2159c1f93d21d873479aaae132aef857ea0f4f6bed"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523776",
+          "Time": "2026-11-29T22:03:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.023388105640496192",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "11215020.137912450456689722",
+            "Buyer": "0x532d9a1afc67fd3d72382a7e9218e89b8e55cea5",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x532d9a1afc67fd3d72382a7e9218e89b8e55cea5",
+          "Hash": "0x71c2bfccd9b1545ce3bb89aef9e29e906d7a2264cd0ff17202d733a61eb168b7"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523767",
+          "Time": "2026-11-29T22:01:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "7.422076",
+            "Currency": {
+              "SmartContract": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+              "Symbol": "USDC"
+            }
+          },
+          "Sell": {
+            "Amount": "2172122.008346326475791422",
+            "Buyer": "0xeff6cb8b614999d130e537751ee99724d01aa167",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xc9b17f56dc0af6ae1d472ee0c6e54745120654ee",
+          "Hash": "0xb345565ca4f9be6bc3c91d202147392e8951be281d44782160d88d729d472002"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523766",
+          "Time": "2026-11-29T22:01:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "2.643219600532258816",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "1268641415.511760058250690560",
+            "Buyer": "0x51c72848c68a965f66fa7a88855f9f7784502a7f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xcf5a33920272e28f220d14c84416474de53f30b9",
+          "Hash": "0xb6399166b8a95ea272cc08319bd6140b94ed98593b5593d74f281b124ff95b15"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523763",
+          "Time": "2026-11-29T22:00:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.084277085066737360",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "40475111.198320298574155129",
+            "Buyer": "0xe41698520e4817b55c1841859a36847d50f0c82f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5b43453fce04b92e190f391a83136bfbecedefd1",
+          "Hash": "0x1273e4ff21721c906c8833a19cc7d0fdac80ec37fecea325756dc0188ed03db2"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523763",
+          "Time": "2026-11-29T22:00:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.005349605006487617",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "2568469.086242947899195854",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x9cbc588dbebdfc10f11f522e705e5d606b32afb83774befb1b064935fc61a89a"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523763",
+          "Time": "2026-11-29T22:00:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.017362550381891379",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "8335549.633596848772596855",
+            "Buyer": "0xdb9af30b6583e3f30bbfc4ab119242fae17c805e",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x45aa60ffac7fba718b11015a31ffd10621d4f8532a805d2426d6e9dbbf6138dc"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523761",
+          "Time": "2026-11-29T22:00:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "1.443516562136089856",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "693244120.128534199985504256",
+            "Buyer": "0x51c72848c68a965f66fa7a88855f9f7784502a7f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5deec5fe46de58b544ba92ff0f0fd6b51ca8e1f8",
+          "Hash": "0xf5c5bc296bc7ecf475b1eb3effe084dd97dc4f0277fdae7b69bade76e1e0c55d"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523756",
+          "Time": "2026-11-29T21:58:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.457311394814037888",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "219683176.291944368512696320",
+            "Buyer": "0x51c72848c68a965f66fa7a88855f9f7784502a7f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xc6b9efd99763cbbab529a834b6d04137d0e380e7",
+          "Hash": "0x2d7c604854b96ad7b31cc5358a3f90fff2612d05091fc4d3c52be941da7f551c"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523755",
+          "Time": "2026-11-29T21:58:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.619502429812335360",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "297643852.703660703332363784",
+            "Buyer": "0xe41698520e4817b55c1841859a36847d50f0c82f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5b43453fce04b92e190f391a83136bfbecedefd1",
+          "Hash": "0xd69822dcc4003f763009078ea8e2f2e5c7657372bafb09161d8911b42336419f"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523740",
+          "Time": "2026-11-29T21:55:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.007341518030376467",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "3527600.880343676264439752",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0x69bef07b81c694df9b441db132af93663a1cbe68c2ccb06b093aa397503b869d"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523693",
+          "Time": "2026-11-29T21:46:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.006074693640000000",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "2913584.819265597972600116",
+            "Buyer": "0x94e26406ed6df209a80487471f6bc399ed18ed5a",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x94e26406ed6df209a80487471f6bc399ed18ed5a",
+          "Hash": "0x9d948f53896ddd41c1d7ab06cb87e5b15f8a25e38136bc46ae545b06e1f38626"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523685",
+          "Time": "2026-11-29T21:44:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.062791755208639689",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "30167062.763998696009287389",
+            "Buyer": "0x3c87172df7f15b55e69fe460ddd70c6145a4a9d8",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0x3d553232ea4c8ecf963fb74af20267a612af5f6dc82c6f90dd65743754d02016"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523672",
+          "Time": "2026-11-29T21:42:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.006081695520000000",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "2917057.745267767794817240",
+            "Buyer": "0x94e26406ed6df209a80487471f6bc399ed18ed5a",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x94e26406ed6df209a80487471f6bc399ed18ed5a",
+          "Hash": "0x09772b86e9c69184201acea01f29d9dd93c1ca613967a30fe1f6072a2d5614a9"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523655",
+          "Time": "2026-11-29T21:38:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.008342015459622332",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "4003188.095106232381179210",
+            "Buyer": "0x80d848a5d76e26da1d4032c1afed143fd2c0565f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0x6cc142102b6868330307f52847d000387f3460ef125c93c8d7693dbca0323388"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523641",
+          "Time": "2026-11-29T21:35:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.061581600490224391",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "29508908.107294391019535436",
+            "Buyer": "0x787f106e2b934cc561c6577923a25c87d795f47a",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0xedddf6abc0dffafeeed38f4804fbb3ac0e84171b23c2a7cc28c57dad3ec6713a"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523641",
+          "Time": "2026-11-29T21:35:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "11.224000",
+            "Currency": {
+              "SmartContract": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+              "Symbol": "USDC"
+            }
+          },
+          "Sell": {
+            "Amount": "3275035.966673065514577786",
+            "Buyer": "0x23617e59a5925b2a4bf75d73ff6711cd0b29de85",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0xedddf6abc0dffafeeed38f4804fbb3ac0e84171b23c2a7cc28c57dad3ec6713a"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523638",
+          "Time": "2026-11-29T21:35:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "5.442718",
+            "Currency": {
+              "SmartContract": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+              "Symbol": "USDC"
+            }
+          },
+          "Sell": {
+            "Amount": "1592890.715489752595667211",
+            "Buyer": "0x009a8dbad7000f0000009b002d050058ca881b57",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x004b38217d000000001e4f000034a6f30026bf1c",
+          "Hash": "0x501bb4d06c877eb5066b1616109ee5c5d7fbc3a8f2e5841311d50308b865718b"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523619",
+          "Time": "2026-11-29T21:31:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.001746439361526420",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "836613.328148600722598966",
+            "Buyer": "0x74de5d4fcbf63e00296fd95d33236b9794016631",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xcf9943cd42274530a918a16098b0b44d291e0581",
+          "Hash": "0xa68ad7f91223d2563a7df2af5f91cfc28d353b25838f79bef08b9b80cc9bb40b"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523604",
+          "Time": "2026-11-29T21:28:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.004266473725073634",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "2052193.689527905427755840",
+            "Buyer": "0x05725ebaa621fe4b53286dec78758edc749030d9",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x8cda33303e4d192c84127f778ffc5cf67d846e22",
+          "Hash": "0x4fad2d8f37a4a98416922b4c19b4081a5a89fcf127f47cf55eee403c753b68f1"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523593",
+          "Time": "2026-11-29T21:26:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.004394123140777845",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "2108720.004721230493847652",
+            "Buyer": "0x05725ebaa621fe4b53286dec78758edc749030d9",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x8cda33303e4d192c84127f778ffc5cf67d846e22",
+          "Hash": "0xd1b21a290bcffc6ba90d08a4e472a86e6d4e1ba22da0fcd7658c738e409e6eaa"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523589",
+          "Time": "2026-11-29T21:25:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.018315287135033658",
+            "Currency": {
+              "SmartContract": "0x0000000000000000000000000000000000000000",
+              "Symbol": "ETH"
+            }
+          },
+          "Sell": {
+            "Amount": "8742823.101743340280800273",
+            "Buyer": "0x23617e59a5925b2a4bf75d73ff6711cd0b29de85",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xe68e72bd29eab54c140a0e2eeb0f689b64c15160",
+          "Hash": "0x2c26d3a5e3de3bcd3ed8a1047a0843989363bec5ae36bd36a88822a9f4851bb7"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523589",
+          "Time": "2026-11-29T21:25:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.115996818521879834",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "55371463.963110623578902844",
+            "Buyer": "0xe68e72bd29eab54c140a0e2eeb0f689b64c15160",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xe68e72bd29eab54c140a0e2eeb0f689b64c15160",
+          "Hash": "0x2c26d3a5e3de3bcd3ed8a1047a0843989363bec5ae36bd36a88822a9f4851bb7"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523589",
+          "Time": "2026-11-29T21:25:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "2.918235750182029829",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "1392868267.901848565436761866",
+            "Buyer": "0xe68e72bd29eab54c140a0e2eeb0f689b64c15160",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xe68e72bd29eab54c140a0e2eeb0f689b64c15160",
+          "Hash": "0x2c26d3a5e3de3bcd3ed8a1047a0843989363bec5ae36bd36a88822a9f4851bb7"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523553",
+          "Time": "2026-11-29T21:18:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.056883125920678526",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "27043632.564607394824421656",
+            "Buyer": "0x7477d1ae0e6f73c5535963690818e17b2c088bd0",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0x2477f97a6a705131d56ca332ebb1b59ae28ae0d0c0f169846c86b0258ef8c1a1"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523553",
+          "Time": "2026-11-29T21:18:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.511720457462092785",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "243241149.380708816869205585",
+            "Buyer": "0x7477d1ae0e6f73c5535963690818e17b2c088bd0",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0x2477f97a6a705131d56ca332ebb1b59ae28ae0d0c0f169846c86b0258ef8c1a1"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523528",
+          "Time": "2026-11-29T21:12:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.002994379690196922",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "1423875.942475308563605306",
+            "Buyer": "0x74de5d4fcbf63e00296fd95d33236b9794016631",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x6e84926ad59f2613ecd5890ad2c08c778820eb28",
+          "Hash": "0x8603f985388e6cf6990997d23c81390554f9489a84d717f80a262a4a6571cca0"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523477",
+          "Time": "2026-11-29T21:02:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.005344262687857985",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "2547369.243914952631340697",
+            "Buyer": "0x05725ebaa621fe4b53286dec78758edc749030d9",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x8cda33303e4d192c84127f778ffc5cf67d846e22",
+          "Hash": "0xcb25286533d1fecb1586370cfa69a979ad3bac586eae79c192c120b9ea4ec739"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523471",
+          "Time": "2026-11-29T21:01:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.016321245662060186",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "7787705.087525718720807870",
+            "Buyer": "0x05725ebaa621fe4b53286dec78758edc749030d9",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x8cda33303e4d192c84127f778ffc5cf67d846e22",
+          "Hash": "0x772b44e5e8afb9a0f716c8e858a004460bd454fba32cf8323f7d65eecb8c5f05"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523465",
+          "Time": "2026-11-29T21:00:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.001790811926154000",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "850183.060655699840557052",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x112b4e9b8f23a1826ed29bb492492b0769b6f3f9",
+          "Hash": "0x43577bdd8f0ecd66000861c0e1e29388869dbde281b45b2327e8ead65367243c"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523456",
+          "Time": "2026-11-29T20:58:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.027902775186038385",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "13238352.230163869228466137",
+            "Buyer": "0xb4f028c6e6cc41d11ff4098fd4d203debb05ae13",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x173cdfd3cc2596635e836fd181807c84d58121f37324b370b9fce39cd164eb9d"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523441",
+          "Time": "2026-11-29T20:55:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.010930667490394542",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "5186656.076422899031773382",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0xadee0845c55c7f117e05c691c7ef03ae50f7f718451eee5251cba633d0f3e55b"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523437",
+          "Time": "2026-11-29T20:54:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.082730273699481427",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "39243921.830080325577132087",
+            "Buyer": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0xd4603286c5c880f99ce3c0974b331dc5615112890b2ccdee7669ad82d7b09020"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523434",
+          "Time": "2026-11-29T20:54:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.093634292890963072",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "44441550.413576266365357144",
+            "Buyer": "0xe41698520e4817b55c1841859a36847d50f0c82f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5b43453fce04b92e190f391a83136bfbecedefd1",
+          "Hash": "0x2222b6293c4cf88661bec4c7cb7a3e4329009386197f77b31ee47e750ffe8f9f"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523432",
+          "Time": "2026-11-29T20:53:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.112875055848715989",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "53609377.430343959663929856",
+            "Buyer": "0xeff6cb8b614999d130e537751ee99724d01aa167",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xd15107e53d22e3dc7017aaf55540ac4ecafc1319",
+          "Hash": "0xb6553fb8b743d5c94407eca70a27144b9faf5a7f0fc60fce26e91abf3b47e400"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523428",
+          "Time": "2026-11-29T20:52:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.058964329780772280",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "27981277.084475306264444680",
+            "Buyer": "0xe41698520e4817b55c1841859a36847d50f0c82f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5b43453fce04b92e190f391a83136bfbecedefd1",
+          "Hash": "0x9b0335b1e6e71aa76b96ba0f2ff4acb9996103d16b8d4887fe3d92476463ed72"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523422",
+          "Time": "2026-11-29T20:51:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.024271166130200939",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "11510107.913666922965795834",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x02a4742d97b325d5503062c682c98693b4044fe4",
+          "Hash": "0x5e333939978970d695bf7d80955e9aa447462c98065e05fc8d0623b7597a684f"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523415",
+          "Time": "2026-11-29T20:50:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.019415049820684300",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "9207784.027504532887406772",
+            "Buyer": "0x6e2c4609b0593b1bb1f3ad250ba622208f883ff1",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x9daa75299f1915e9197acc9037ce9ec2add1083092028b21c32e2dc848c92480"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523399",
+          "Time": "2026-11-29T20:46:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.024589083112169423",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "11662376.745072786870600176",
+            "Buyer": "0xaddc26a3854feabfd20d6bf658254088d83a425a",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x0a07e4cc076273552279a0b7e4227ae4ca28e8dd",
+          "Hash": "0x700c30366d042fbd284e63bcaa8072e7e2cf1a4d7a60ea183295f37cbf82ac38"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523364",
+          "Time": "2026-11-29T20:39:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.060028311454206734",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "28443233.055029172904569887",
+            "Buyer": "0xf96be2020aa90d3fdc81f979ed04331ef66cde38",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0x0d3c5161a4574ffd55b7c95151128b1a440e1d31e7d785b3ba82656122c94181"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523339",
+          "Time": "2026-11-29T20:34:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.002730130000000000",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "1293879.260992920123663432",
+            "Buyer": "0x6487986a78b126538746937fbd25516971129b3a",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xbb440266d1da4202cabc1fb20d32a83be944c776",
+          "Hash": "0xb274ca17d6e92a988756a8c25162be46aeeebc05b043867ca529848376c7b127"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523334",
+          "Time": "2026-11-29T20:33:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.039539695555101884",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "18741431.118117575066706754",
+            "Buyer": "0x48a9d84bc0bb676d04796093532bd9c9bb44d201",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x9a3811b1afeadf2800b499eb234a7ab8f366dfbf",
+          "Hash": "0x0518ef803387b1b7936d8cd47f716927ce8fb4876cee29caaba1c49881600004"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523307",
+          "Time": "2026-11-29T20:28:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000066481365581050",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "31515.532467327478979291",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0x62e5c465bed278bd67a3119ff7d3bc3845a2580953bd97d306a7aaf4b6159410"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523277",
+          "Time": "2026-11-29T20:22:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000150371283716413",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "71283.649728028671317769",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0x17307edfd25894d3f2b8c1071ad7f1913c34a6cdf96e24a8297957911c7f062b"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523262",
+          "Time": "2026-11-29T20:19:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.033480853476637735",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "15866929.900151273952013550",
+            "Buyer": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x59e756b7b8a10b8428f599780d2e5b75fbb817321e9b6cb1c3201994b5c81332"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523261",
+          "Time": "2026-11-29T20:19:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.002945957694111523",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "1396283.911016193528945529",
+            "Buyer": "0x0c8c5891a41078cef36970932d5c05dc1de7288b",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5f73cfacb6e225266946fee476a8b20902154565",
+          "Hash": "0xd1489a7c1461b79070cc708c2079227624446d0994106858ffac79501a04d520"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523253",
+          "Time": "2026-11-29T20:17:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000150076529193850",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "71092.474742139217503413",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0xd75a55a9da197b879be5c20ff8a659838bafc4aaf21bebae3e8bead8a7ce1a79"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523247",
+          "Time": "2026-11-29T20:16:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.176327",
+            "Currency": {
+              "SmartContract": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+              "Symbol": "USDC"
+            }
+          },
+          "Sell": {
+            "Amount": "50846.607687720990803420",
+            "Buyer": "0xfb2a0400fea98b5efcdf3d8e80b78e726dd48742",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x979159f671779a9be573c8a1217ddbe9990e24f9",
+          "Hash": "0x5c5d9896d6dfd0e65016fe86cd070af22acfea13d4453f4d911123c5529c467e"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523242",
+          "Time": "2026-11-29T20:15:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.143799597181876047",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "68114749.638304720114578321",
+            "Buyer": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0xc93f4a334eac53a9f7f9fc9901eb2bc58b35238fba2381ac5047348ea21a11b2"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523236",
+          "Time": "2026-11-29T20:14:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.002337622058969760",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "1107800.923719300438459393",
+            "Buyer": "0xaddc26a3854feabfd20d6bf658254088d83a425a",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x35e01de2baf788307c2ab6e00b228ed6a495f48c",
+          "Hash": "0xba14c61d126ce9bc373d5f637855be87ae8aae178840b1c825f5643c31f0a5be"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523224",
+          "Time": "2026-11-29T20:11:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000149928616856811",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "71018.314230985017010972",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0xeeb87c65d7a3ea4737de6dcf5a8c384766d6202ebb1f3aaf63b4cbd92f7dcc86"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523222",
+          "Time": "2026-11-29T20:11:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.027818941761872077",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "13179090.368876372954687543",
+            "Buyer": "0x6e2c4609b0593b1bb1f3ad250ba622208f883ff1",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x9410865593dcfd0df0464970e73ee0d43921923b85bcf0c8d58b5787c0976761"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523222",
+          "Time": "2026-11-29T20:11:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.007156428383075641",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "3389942.643292259939403156",
+            "Buyer": "0xaddc26a3854feabfd20d6bf658254088d83a425a",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xabb2acd3be814a80e502575d6c1dc5f789e9cd10",
+          "Hash": "0x23b14852d7b04bbaff8e0010994165de5a190622af0eccb5771c59fc103ed43c"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523203",
+          "Time": "2026-11-29T20:07:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.013923548375242610",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "6592225.150194400409521736",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x7bdaaf2797d219dfcfcd66d517ccbd2bc3b43344db40aeb0c4537fa8d3b5478a"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523200",
+          "Time": "2026-11-29T20:07:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.005260821490072063",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "2490935.227341275201461206",
+            "Buyer": "0xe2019d87bd78781b0f02d2713168e492fb0775f3",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x5f283cfe2cc38d1d9b2470eab39d2a0ec2e74d9bd6af406ff6cc983638ca065d"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523197",
+          "Time": "2026-11-29T20:06:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000000000000000002",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "0.000000000000000001",
+            "Buyer": "0x6149dec9500007c13062fb73e9464e9c257c9571",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xbe347435916ccf16e9f44acd03645f4f06159224",
+          "Hash": "0xf76c9afa902834344d3f5e15b5727a196aec4959a0e5b04f5710021b880adfd1"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523192",
+          "Time": "2026-11-29T20:05:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000149762900905235",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "70922.258212238478320108",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0x3701f60e8bf3eef2fee75c80e815d390e081ab0838db282aff6ad1326d102165"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523192",
+          "Time": "2026-11-29T20:05:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.022180172755221139",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "10502968.915906841751870373",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0xcf403fcdff8d10680c9cca03936a8e3931171549ca612a0ebdf9f82afb3c7dfc"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523186",
+          "Time": "2026-11-29T20:04:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.084201100061383919",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "39857842.579436046404811169",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0xa03066068d982688977fe7b0bd892102287ddabef8355bf053c45454741e65bc"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523186",
+          "Time": "2026-11-29T20:04:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.013670669370414929",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "6469180.562996145862498348",
+            "Buyer": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x22c50246cda272acfc08ebc41740e0c7319b5054158d94092fd9761fc1647f61"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523181",
+          "Time": "2026-11-29T20:03:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000149751491332637",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "70909.662715037443588850",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0x3bc432cac013fdbd1b19692a1444cc871a88abe64de0234a7f18eafa4e7f092c"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523181",
+          "Time": "2026-11-29T20:03:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.112357002802564359",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "53183567.326028448692038631",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x2a1e151fecdf371475c14939be7c92d11e7a6a7649d3a1651c1eacffe57bec91"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523177",
+          "Time": "2026-11-29T20:02:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.095584521838575168",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "45232878.373326375447246675",
+            "Buyer": "0xe41698520e4817b55c1841859a36847d50f0c82f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5b43453fce04b92e190f391a83136bfbecedefd1",
+          "Hash": "0x64dbf2f7575d5fb9430b54b8f9a8dac67ed7e89c884860aad18f02080bb09887"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523154",
+          "Time": "2026-11-29T19:57:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.338061144796635005",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "159433919.240594301107706712",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0x13805569e60c3dcbf54952b77d3624494f32adcbc1372b4f91cd1ad39a688a7a"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523144",
+          "Time": "2026-11-29T19:55:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000149916353493322",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "70715.577185066360995137",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0x19051462c6272ae91058627abe772fbdd4c93ab159251364498effc765422938"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523140",
+          "Time": "2026-11-29T19:55:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.081563173874868884",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "38479533.318555295830014249",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0xae5cc16ebf89742a546b3bc2117d70abcb9e2d7804e3a7ed2786564bb2c4fb85"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523140",
+          "Time": "2026-11-29T19:55:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.059062987978353329",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "27855321.635621138087980413",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0xae5cc16ebf89742a546b3bc2117d70abcb9e2d7804e3a7ed2786564bb2c4fb85"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523136",
+          "Time": "2026-11-29T19:54:11Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.006659365601122595",
+            "Currency": {
+              "SmartContract": "0x0000000000000000000000000000000000000000",
+              "Symbol": "ETH"
+            }
+          },
+          "Sell": {
+            "Amount": "3141012.099999475404773014",
+            "Buyer": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x766ba207a1cb57fce55f0d8a6e044877235790e5",
+          "Hash": "0x429bb2bb3d467b907df37618e4f9e293b79610c9cec0fd6e84c58ffd7980dbbd"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523135",
+          "Time": "2026-11-29T19:53:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.012446824984556889",
+            "Currency": {
+              "SmartContract": "0x0000000000000000000000000000000000000000",
+              "Symbol": "ETH"
+            }
+          },
+          "Sell": {
+            "Amount": "5874504.639197249280988159",
+            "Buyer": "0xe41c726421007e133a59365432fe886a73b45126",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xabb2acd3be814a80e502575d6c1dc5f789e9cd10",
+          "Hash": "0x1d75ef7c8fd967f1311fb42bfffc4994c172a648ceb433b73056f341ee00ed58"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523132",
+          "Time": "2026-11-29T19:53:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "1.595401527263152640",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "752603141.690660911111471104",
+            "Buyer": "0x51c72848c68a965f66fa7a88855f9f7784502a7f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x6077a212c08b711d856263081efcc994b396f7a1",
+          "Hash": "0x48fbb4fecd87cdb9fc51de99026ad7bbcd661f470b37c34fa23611d83c790d38"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523132",
+          "Time": "2026-11-29T19:53:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000664170188857759",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "313239.041850111738880294",
+            "Buyer": "0xe41c726421007e133a59365432fe886a73b45126",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xada5bb90d0de0bd1b6f3938708f49295a8d1f7cb",
+          "Hash": "0x8469a8dcce20756715a40eeddb3ede9f73ab7d3a0cc24baeed8625de5d1518dc"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523130",
+          "Time": "2026-11-29T19:52:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.544671134452686976",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "257355075.963057145721640223",
+            "Buyer": "0x51c72848c68a965f66fa7a88855f9f7784502a7f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x0e3e59824b920e63911eadbb49d714ce90376a6f",
+          "Hash": "0x321734f7862dd95abab2d996c6089a7874cf18a839680f8c719d8c2901a67347"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523130",
+          "Time": "2026-11-29T19:52:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.059781644631006969",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "28219259.612394256268055527",
+            "Buyer": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x25aec6bf9b54035377581142dd6a8fb86576d366",
+          "Hash": "0x6a01853796fcd48d05603ef59ae2c7c6591dfa30613e206b9a41558923295e54"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523129",
+          "Time": "2026-11-29T19:52:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.051364696353669994",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "24263304.981196258776850100",
+            "Buyer": "0xeff6cb8b614999d130e537751ee99724d01aa167",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xd15107e53d22e3dc7017aaf55540ac4ecafc1319",
+          "Hash": "0xfe816a1a2960b3bd84cfa8856e29744ecb318f50e6cf3a7b4b0e2a4be064e666"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523128",
+          "Time": "2026-11-29T19:52:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.264596502607149179",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "124852624.511776308366751163",
+            "Buyer": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x1807c02e1df1e489c4938e964d9e4050379b0ed6",
+          "Hash": "0x8254d011b3f682d95c8e1a6e2eca333cb904198da6deccc39f51c118337ecddb"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523124",
+          "Time": "2026-11-29T19:51:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.045791543896528216",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "21631137.486183545917500199",
+            "Buyer": "0xe41698520e4817b55c1841859a36847d50f0c82f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5b43453fce04b92e190f391a83136bfbecedefd1",
+          "Hash": "0x1f97521c33e696eca7f93f4baf0474ae023b64217c2eb2b23d4a83f87e2bfa7b"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523124",
+          "Time": "2026-11-29T19:51:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000149907617814380",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "70803.341119417838929699",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0x8447488cf99d3d8f6b755f0456cda0ad8a05bdc13d1d59b48a554c6813d39e95"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523124",
+          "Time": "2026-11-29T19:51:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.084217688402410400",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "39759148.918668790353916122",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0xae12cb6eda3d8ef8fa3f486d87e7d2bb0663603f73099a5f5dd82b1d153324c0"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523122",
+          "Time": "2026-11-29T19:51:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "16817.221228283388190782",
+            "Currency": {
+              "SmartContract": "0x473bcd6ee71d2ca1d18f8e74cdf75beb4999fa7e",
+              "Symbol": "rust"
+            }
+          },
+          "Sell": {
+            "Amount": "2631026.314218848517506952",
+            "Buyer": "0xb4ef300b1139d1dc313b29d2f19970b10a63bfc8",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x1d042c727d3f0b228a7438378e531773d1d8e353",
+          "Hash": "0xdf40e771ecdaefc2a53105f46db838cb6706ab3f1368055145722542a01be34d"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523122",
+          "Time": "2026-11-29T19:51:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.069116663691512428",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "32650686.636801979271097098",
+            "Buyer": "0xeff6cb8b614999d130e537751ee99724d01aa167",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xc9b17f56dc0af6ae1d472ee0c6e54745120654ee",
+          "Hash": "0x2d1ba33d50eccfca007e1eff365e2c8af218c732e9d1254449b284ccd5fa45aa"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523122",
+          "Time": "2026-11-29T19:51:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "1.149751039747342720",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "542617155.457479340135022592",
+            "Buyer": "0x51c72848c68a965f66fa7a88855f9f7784502a7f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x41995207fcf9372864b0f15534cb86cc304f1587",
+          "Hash": "0xc256d7e412dfe253ed3661787224fc6fb110438b33ef919c0481c10dc16af421"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523119",
+          "Time": "2026-11-29T19:50:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "1.190264129685731328",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "561927203.857063658676813824",
+            "Buyer": "0x51c72848c68a965f66fa7a88855f9f7784502a7f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x25039438290bdc35d1eed16961990d759bb498bd",
+          "Hash": "0x2c7960d11110cabb7fa4f94897b80a04f3ac881f6f2887c4a78fd82367729e15"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523118",
+          "Time": "2026-11-29T19:50:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.010920551801803357",
+            "Currency": {
+              "SmartContract": "0x0000000000000000000000000000000000000000",
+              "Symbol": "ETH"
+            }
+          },
+          "Sell": {
+            "Amount": "5158159.938253421709933745",
+            "Buyer": "0x111116056ad60f0f4fb52d60852f9acd2fafca11",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x290edb4ee14e1a1febd6f1b404544bdb4ad71eb0",
+          "Hash": "0xf2cdefa4f6a0ce228ddf13c96665fd0c8378a1111f05bd3f198bb200e47ff8f2"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523105",
+          "Time": "2026-11-29T19:47:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.083487418289736183",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "39421039.433165540681349472",
+            "Buyer": "0xb031dcad1817a5862d9a302c56c8fbef074353e8",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xa5c84c5a01b1e76c1cce55744c726ae93a2860cf",
+          "Hash": "0x5a567b5211a4bfc9d1c65d27037494f8f35ed5bba1ff2688b6b0c720e56bc2de"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523102",
+          "Time": "2026-11-29T19:47:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.084330861406818741",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "39825737.674092609441303112",
+            "Buyer": "0xb031dcad1817a5862d9a302c56c8fbef074353e8",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0x9fa2cc97af117c849c104f372a2a769f02230b4d34365045fcdde08099eca19b"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523099",
+          "Time": "2026-11-29T19:46:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.213748134585429344",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "101040508.112736965340832827",
+            "Buyer": "0xe41698520e4817b55c1841859a36847d50f0c82f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5b43453fce04b92e190f391a83136bfbecedefd1",
+          "Hash": "0xd8746d1b539083f2b2c054b3e495c93f2035ed89e23f1e7a6e74c17ae16559cc"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523099",
+          "Time": "2026-11-29T19:46:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000149979505307627",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "70847.890308999868567868",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0xce16dd4304c0ac754ac6de7640dc17c318ca0c4de5d4cff32ce7cf81c8842df1"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523098",
+          "Time": "2026-11-29T19:46:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.005264072558267350",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "2488211.363120115462174662",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0x6b3229f8b324cd710fbf0217cc4e6ab87f4cf1eb731476cc795e513276b04cb5"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523095",
+          "Time": "2026-11-29T19:45:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.012041088646427603",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "5691874.027699692363916190",
+            "Buyer": "0x111111125421ca6dc452d289314280a0f8842a65",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0x95d96f351cd452b3705fe3af099a6ba9291ceae8560aa9deca149537670f036a"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523085",
+          "Time": "2026-11-29T19:43:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.182378873713676864",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "86265106.535941770220497705",
+            "Buyer": "0xe41698520e4817b55c1841859a36847d50f0c82f",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5b43453fce04b92e190f391a83136bfbecedefd1",
+          "Hash": "0x4961015961405c8d41477242caad83a197b0ecb896f7e7567d1586ab137e2038"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523084",
+          "Time": "2026-11-29T19:43:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.014942085295501079",
+            "Currency": {
+              "SmartContract": "0x0000000000000000000000000000000000000000",
+              "Symbol": "ETH"
+            }
+          },
+          "Sell": {
+            "Amount": "7063748.046141786264459514",
+            "Buyer": "0x0005ea683517b3a4463bfd798c9850ad2d586795",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xa5c84c5a01b1e76c1cce55744c726ae93a2860cf",
+          "Hash": "0x979ea7fd16e16d385272bb97a6f6846d48168eb460d0b442fce26322ee87dee4"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523084",
+          "Time": "2026-11-29T19:43:47Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.048220887281464525",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "22825348.665135933778483827",
+            "Buyer": "0xeff6cb8b614999d130e537751ee99724d01aa167",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x5c132e26694e1f3bad52a4f55c9cfd0f181d7463",
+          "Hash": "0x1f0b986a3291ee8521cc1cc8cc946f29dfea78216e6782c7d4cb57ac23e984e9"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523083",
+          "Time": "2026-11-29T19:43:35Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.053228913403712979",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "25175564.759104215094358497",
+            "Buyer": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xf73644da46ab85da864fc4284322f489134ee82c",
+          "Hash": "0xf18cc685632d691ea8538450fcf011d548c9b626dad23517d3a289665d666d2f"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523082",
+          "Time": "2026-11-29T19:43:23Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.089121179144804878",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "42170725.216114128947937316",
+            "Buyer": "0xeff6cb8b614999d130e537751ee99724d01aa167",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xd15107e53d22e3dc7017aaf55540ac4ecafc1319",
+          "Hash": "0x10e0a4ccf6d8bf7ffe00ad50e8eae787ad62075f125c60430f93501876a0ef8a"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523080",
+          "Time": "2026-11-29T19:42:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.127549728946633760",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "60378579.623622585962493892",
+            "Buyer": "0x6a01f80ceb858faa96b68a3902e3e72025173dc4",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xa1dc78095fa86d9ae2dc9207d4ddc670ec734361",
+          "Hash": "0x32d528058c90a438bd262f30820909453effcfabb19c814fc5afb5590917eeac"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523080",
+          "Time": "2026-11-29T19:42:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.000149907022005014",
+            "Currency": {
+              "SmartContract": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+              "Symbol": "WETH"
+            }
+          },
+          "Sell": {
+            "Amount": "70932.813370682509232947",
+            "Buyer": "0xf7add54bafa0423fab55da5b2138f796dfd2adb2",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0xb9c1e6cd346ac1e08394a1d74910b5ef1ec296e7",
+          "Hash": "0x6502b0aa5ee109af32c2b0f5c38c9d33a717e75e4aea88a047a4d4454d141d6f"
+        }
+      },
+      {
+        "Block": {
+          "Number": "26523080",
+          "Time": "2026-11-29T19:42:59Z"
+        },
+        "Trade": {
+          "Buy": {
+            "Amount": "0.00005811",
+            "Currency": {
+              "SmartContract": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+              "Symbol": "WBTC"
+            }
+          },
+          "Sell": {
+            "Amount": "997313.286872082079516164",
+            "Buyer": "0x2f3e6b6be36c012300007fbc286c5320eb571835",
+            "Currency": {
+              "SmartContract": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+              "Symbol": "PEPE"
+            }
+          }
+        },
+        "Transaction": {
+          "From": "0x2f3e6b6be36c012300007fbc286c5320eb571835",
+          "Hash": "0x81d8c994e5942668540e8290be5cc4cf488a2aadd6ca93e31b3fa70927bb0557"
+        }
+      }
+    ]
+  }
+}
