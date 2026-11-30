@@ -1,0 +1,24 @@
+{
+  "data": {
+    "EVM": {
+      "DEXTrades": [
+        {
+          "Block": { "Time": "2026-11-29T22:00:00Z", "Number": "26523794" },
+          "Transaction": { "Hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "From": "0x1111111111111111111111111111111111111111" },
+          "Trade": {
+            "Buy": { "Amount": "1", "Currency": { "Symbol": "WETH", "SmartContract": "0x2222222222222222222222222222222222222222" } },
+            "Sell": { "Amount": "100", "Buyer": "0x3333333333333333333333333333333333333333", "Currency": { "Symbol": "TEST", "SmartContract": "0x4444444444444444444444444444444444444444" } }
+          }
+        },
+        {
+          "Block": { "Time": "2026-11-29T23:00:00Z", "Number": "26523800" },
+          "Transaction": { "Hash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "From": "0x1111111111111111111111111111111111111111" },
+          "Trade": {
+            "Buy": { "Amount": "50", "Currency": { "Symbol": "TEST", "SmartContract": "0x4444444444444444444444444444444444444444" } },
+            "Sell": { "Amount": "1", "Currency": { "Symbol": "WETH", "SmartContract": "0x2222222222222222222222222222222222222222" } }
+          }
+        }
+      ]
+    }
+  }
+}
