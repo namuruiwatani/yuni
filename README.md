@@ -30,9 +30,10 @@ A quick completed hold makes the wallet red; otherwise, the shortest completed h
 - **Charts:** Recharts
 - **DEX discovery and wallet swaps:** Bitquery GraphQL `EVM(network: eth) { DEXTrades }`
 - **Fallback history:** Etherscan V2 ERC-20 transfer endpoint (`tokentx`), used only when Bitquery returns no wallet swaps in the configured lookback
-- **Caching:** process-local in-memory `Map` with a 5-minute TTL
+- **Caching:** Upstash Redis via `@upstash/redis`, with a 5-minute TTL shared across application instances
+- **Supported chains:** Ethereum (`eth`, Etherscan chain ID 1), Base (`base`, 8453), Arbitrum (`arbitrum`, 42161), and BNB Smart Chain (`bsc`, 56)
 
-Wallet-swap query used by `lib/bitquery-swaps.ts` (the API calculates `$since` from `days`):
+Wallet-swap query used by `lib/bitquery-swaps.ts` (shown for Ethereum; the client substitutes the allowlisted Bitquery network for the selected chain, and the API calculates `$since` from `days`):
 
 ```graphql
 query WalletDexSwaps($wallet: String!, $since: DateTime!) {
@@ -81,7 +82,8 @@ query WalletDexSwaps($wallet: String!, $since: DateTime!) {
 ```mermaid
 flowchart LR
     U[User] --> UI[Next.js dashboard]
-    UI --> API[POST /api/analyze\nvalidate + 5m response cache]
+    UI --> API[POST /api/analyze\nvalidate + selected chain]
+    API <--> RC[(Upstash Redis\nshared 5m cache)]
     API -->|token: recent buyers, last 24h| BQ[Bitquery discovery]
     BQ -->|up to 20 wallets| SW[Bitquery DEXTrades\nlast 30 days per wallet]
     API -->|wallet: last 30 days| SW
@@ -93,7 +95,7 @@ flowchart LR
     R --> UI
 ```
 
-The API validates the wallet/token address and request type before making provider calls. Token analysis discovers buyers from Bitquery over the previous 24 hours, then checks up to 20 wallets. Wallet history queries Bitquery for the previous 30 days. Swap results are normalized to token-specific buy/sell events, scored, and returned with a source label. If Bitquery returns no swaps, the API obtains ERC-20 transfers from Etherscan and uses transfer direction as a clearly labeled fallback; provider errors do not silently trigger that fallback. Etherscan rate-limit errors are retried up to two times. Provider calls have a 10-second timeout. Cache entries are local to each Node.js process and are cleared on restart.
+The API validates the wallet/token address, request type, and optional chain before making provider calls. Omitting `chain` selects `ethereum`. `lib/chains.ts` is the source of truth for Bitquery network names and Etherscan V2 chain IDs. Token analysis discovers buyers from Bitquery over the previous 24 hours, then checks up to 20 wallets. Wallet history queries Bitquery for the previous 30 days. Swap results are normalized to token-specific buy/sell events, scored, and returned with a source label. If Bitquery returns no swaps, the API obtains ERC-20 transfers from Etherscan and uses transfer direction as a clearly labeled fallback; provider errors do not silently trigger that fallback. Etherscan rate-limit errors are retried up to two times. Provider calls have a 10-second timeout. Redis stores cached values with expiry and is shared across application instances.
 
 ## Run locally
 
@@ -118,10 +120,11 @@ The API validates the wallet/token address and request type before making provid
    ```dotenv
    BITQUERY_API_KEY=your_bitquery_key
    ETHERSCAN_API_KEY=your_etherscan_key
-   ETHERSCAN_CHAIN_ID=1
+   UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
+   UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token
    ```
 
-   `ETHERSCAN_CHAIN_ID` defaults to `1` (Ethereum mainnet) when omitted.
+   Create an Upstash Redis database and use its REST URL and REST token. The app fails clearly if either cache credential is missing; it does not silently fall back to a per-process cache.
 
 4. Start the development server:
 
@@ -143,15 +146,15 @@ npm run build
 ## Limitations
 
 - Wallet flags are heuristic signals, not investment advice, financial recommendations, or proof of a wallet's behavior.
-- DEX coverage and indexing vary by protocol and chain; this implementation targets Ethereum and can miss swaps, especially when wallet attribution differs from the transaction sender.
+- DEX coverage and indexing vary by protocol and chain; supported chain choices are Ethereum, Base, Arbitrum, and BNB Smart Chain, and swaps may be missed, especially when wallet attribution differs from the transaction sender.
 - The wallet query is capped at 1,000 returned DEX trades and examines a 30-day lookback. A truncated or incomplete provider result can affect FIFO pairing.
 - Swaps involving native assets without a token contract are omitted from token-specific holding pairs. Symbols and raw amounts are provider values and are not converted for decimals or USD value.
 - Etherscan transfer fallback is not equivalent to verified trading activity: a transfer may be an airdrop, bridge movement, or wallet transfer rather than a buy or sale.
 - Data comes from public third-party APIs and may be delayed, incomplete, rate-limited, or temporarily unavailable. A provider error is reported rather than silently switching data sources.
-- The in-memory cache lasts 5 minutes per server process and is cleared on restart.
+- Cached analysis and provider responses expire from shared Upstash Redis after 5 minutes; set both Upstash credentials in the server environment.
 
 ## Roadmap
 
 1. Add wallet attribution strategies and pagination for broader DEX swap coverage.
-2. Add shared Redis caching and configurable chain/provider support.
+2. Add cache invalidation controls and provider-coverage metrics.
 3. Evaluate the heuristic against labeled wallet histories and add portfolio-level activity summaries.
