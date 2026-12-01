@@ -5,11 +5,11 @@ export interface BitqueryTrade {
   Transaction: { Hash: string; From: string };
   Trade: {
     Buy: {
-      Amount?: string;
+      Amount?: string | number;
       Currency?: { Symbol?: string; SmartContract?: string };
     };
     Sell: {
-      Amount?: string;
+      Amount?: string | number;
       Buyer?: string;
       Currency?: { Symbol?: string; SmartContract?: string };
     };
@@ -21,11 +21,13 @@ export interface BitquerySwapTrade {
   Transaction: { Hash: string; From: string };
   Trade: {
     Buy: {
-      Amount?: string;
+      Amount?: string | number;
+      PriceInUSD?: string | number;
       Currency?: { Symbol?: string; SmartContract?: string };
     };
     Sell: {
-      Amount?: string;
+      Amount?: string | number;
+      PriceInUSD?: string | number;
       Currency?: { Symbol?: string; SmartContract?: string };
     };
     Dex?: { ProtocolName?: string; ProtocolFamily?: string };

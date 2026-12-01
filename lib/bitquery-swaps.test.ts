@@ -21,10 +21,12 @@ const sample: BitqueryResponse = {
           Trade: {
             Sell: {
               Amount: "4.5",
+              PriceInUSD: "20",
               Currency: { Symbol: "OLD", SmartContract: soldToken },
             },
             Buy: {
               Amount: "120",
+              PriceInUSD: "1.5",
               Currency: { Symbol: "NEW", SmartContract: boughtToken },
             },
             Dex: { ProtocolName: "Uniswap v3", ProtocolFamily: "Uniswap" },
@@ -47,6 +49,10 @@ describe("parseWalletSwaps", () => {
         amount: "4.5",
         symbol: "OLD",
         dex: "Uniswap v3",
+        priceUsd: "20",
+        quoteAmount: "120",
+        quoteAsset: boughtToken,
+        quoteSymbol: "NEW",
       },
       {
         walletAddress: wallet,
@@ -57,6 +63,10 @@ describe("parseWalletSwaps", () => {
         amount: "120",
         symbol: "NEW",
         dex: "Uniswap v3",
+        priceUsd: "1.5",
+        quoteAmount: "4.5",
+        quoteAsset: soldToken,
+        quoteSymbol: "OLD",
       },
     ]);
   });
@@ -85,6 +95,7 @@ describe("parseWalletSwaps", () => {
       "Transaction: { From: { is: $wallet } }",
     );
     expect(WALLET_SWAPS_QUERY).toContain("orderBy: { descending: Block_Time }");
+    expect(WALLET_SWAPS_QUERY).toContain("PriceInUSD");
     expect(WALLET_SWAPS_QUERY).toContain("Dex { ProtocolName ProtocolFamily }");
   });
 

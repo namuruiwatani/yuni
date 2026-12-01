@@ -19,8 +19,8 @@ export const WALLET_SWAPS_QUERY = `query WalletDexSwaps($wallet: String!, $since
       Block { Time Number }
       Transaction { Hash From }
       Trade {
-        Buy { Amount Currency { Symbol SmartContract } }
-        Sell { Amount Currency { Symbol SmartContract } }
+        Buy { Amount PriceInUSD Currency { Symbol SmartContract } }
+        Sell { Amount PriceInUSD Currency { Symbol SmartContract } }
         Dex { ProtocolName ProtocolFamily }
       }
     }
@@ -52,6 +52,7 @@ function tokenEvent(
   direction: "buy" | "sell",
 ): WalletSwapEvent[] {
   const leg = direction === "buy" ? trade.Trade.Buy : trade.Trade.Sell;
+  const quoteLeg = direction === "buy" ? trade.Trade.Sell : trade.Trade.Buy;
   const tokenAddress = leg.Currency?.SmartContract;
   const timestamp = Math.floor(new Date(trade.Block.Time).getTime() / 1000);
   if (
@@ -77,6 +78,12 @@ function tokenEvent(
       amount: leg.Amount,
       symbol: leg.Currency?.Symbol,
       dex,
+      priceUsd: leg.PriceInUSD,
+      quoteAmount: quoteLeg.Amount,
+      quoteAsset:
+        quoteLeg.Currency?.SmartContract?.toLowerCase() ??
+        quoteLeg.Currency?.Symbol?.toLowerCase(),
+      quoteSymbol: quoteLeg.Currency?.Symbol,
     },
   ];
 }

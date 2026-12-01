@@ -12,16 +12,11 @@ The images below are placeholders. Replace them with screenshots captured from t
 
 ## Wallet flags
 
-For a DEX swap, YUNI records the token sold as a `sell` event and the token received as a `buy` event. For each token, events are ordered by timestamp and each sell is paired FIFO with the earliest unmatched preceding buy. The shortest completed holding period found across the wallet's history determines its flag:
+For a DEX swap, YUNI records the token sold as a `sell` event and the token received as a `buy` event. For each token, events are ordered by timestamp and sells close buy quantities FIFO. Each completed match reports P&L using `PriceInUSD` when both legs have a usable USD price, as described in the [Bitquery EVM schema](https://docs.bitquery.io/docs/cubes/EVM/). Otherwise, YUNI compares quote-token received per target token only when the buy and sell use the same quote asset. If neither calculation is possible, P&L is marked unavailable rather than estimated from incomparable amounts.
 
-| Flag        | Rule                                                           |
-| ----------- | -------------------------------------------------------------- |
-| **Red**     | Sold a token less than 3 hours after the matching buy swap.    |
-| **Yellow**  | Held for at least 3 hours and up to and including 3 days.      |
-| **Green**   | Held for more than 3 days.                                     |
-| **Unknown** | No complete buy/sell pair is available in the returned events. |
+The heuristic applies wallet-level flags conservatively: any completed match held under 3 hours is red; a match held under 24 hours with a loss below -20% is also red. Green requires every returned completed match to have been held over 3 days and have positive P&L. Other wallets with completed matches are yellow. No completed match produces unknown.
 
-A quick completed hold makes the wallet red; otherwise, the shortest completed hold distinguishes yellow from green. The reason includes the measured interval, such as `Quick sell: sold a token after 2h 15m.` Only completed buy-to-next-sell pairs are scored; open positions do not establish a holding duration.
+Experience is the count of completed matches sold in the last 90 days. Fewer than five adds a separate `Low activity` indicator; it does not suppress an otherwise applicable risk flag. Reasons include both holding duration and P&L, for example: `Quick-risk trade: sold after 2h 15m, -35% USD.` Open positions are not counted as completed trades.
 
 ## Stack and architecture
 
@@ -57,6 +52,7 @@ query WalletDexSwaps($wallet: String!, $since: DateTime!) {
       Trade {
         Buy {
           Amount
+          PriceInUSD
           Currency {
             Symbol
             SmartContract
@@ -64,6 +60,7 @@ query WalletDexSwaps($wallet: String!, $since: DateTime!) {
         }
         Sell {
           Amount
+          PriceInUSD
           Currency {
             Symbol
             SmartContract
@@ -85,8 +82,8 @@ flowchart LR
     UI --> API[POST /api/analyze\nvalidate + selected chain]
     API <--> RC[(Upstash Redis\nshared 5m cache)]
     API -->|token: recent buyers, last 24h| BQ[Bitquery discovery]
-    BQ -->|up to 20 wallets| SW[Bitquery DEXTrades\nlast 30 days per wallet]
-    API -->|wallet: last 30 days| SW
+    BQ -->|up to 20 wallets| SW[Bitquery DEXTrades\nlast 90 days per wallet]
+    API -->|wallet: last 90 days| SW
     SW -->|one sell leg + one buy leg per token swap| N[Normalize swap events]
     SW -->|no events returned| ES[Etherscan tokentx fallback]
     ES --> N
@@ -95,7 +92,7 @@ flowchart LR
     R --> UI
 ```
 
-The API validates the wallet/token address, request type, and optional chain before making provider calls. Omitting `chain` selects `ethereum`. `lib/chains.ts` is the source of truth for Bitquery network names and Etherscan V2 chain IDs. Token analysis discovers buyers from Bitquery over the previous 24 hours, then checks up to 20 wallets. Wallet history queries Bitquery for the previous 30 days. Swap results are normalized to token-specific buy/sell events, scored, and returned with a source label. If Bitquery returns no swaps, the API obtains ERC-20 transfers from Etherscan and uses transfer direction as a clearly labeled fallback; provider errors do not silently trigger that fallback. Etherscan rate-limit errors are retried up to two times. Provider calls have a 10-second timeout. Redis stores cached values with expiry and is shared across application instances.
+The API validates the wallet/token address, request type, and optional chain before making provider calls. Omitting `chain` selects `ethereum`. `lib/chains.ts` is the source of truth for Bitquery network names and Etherscan V2 chain IDs. Token analysis discovers buyers from Bitquery over the previous 24 hours, then checks up to 20 wallets. Wallet history queries Bitquery for the previous 90 days so YUNI can score closed trades and count recent experience. Swap results include token amounts, `PriceInUSD`, quote-asset details, and are returned with per-match P&L, activity count, and a history source label. If Bitquery returns no swaps, the API obtains ERC-20 transfers from Etherscan and uses transfer direction as a clearly labeled fallback; that fallback may not have enough price data to calculate P&L. Provider errors do not silently trigger fallback. Etherscan rate-limit errors are retried up to two times. Provider calls have a 10-second timeout. Redis stores cached values with expiry and is shared across application instances.
 
 ## Run locally
 
@@ -147,8 +144,8 @@ npm run build
 
 - Wallet flags are heuristic signals, not investment advice, financial recommendations, or proof of a wallet's behavior.
 - DEX coverage and indexing vary by protocol and chain; supported chain choices are Ethereum, Base, Arbitrum, and BNB Smart Chain, and swaps may be missed, especially when wallet attribution differs from the transaction sender.
-- The wallet query is capped at 1,000 returned DEX trades and examines a 30-day lookback. A truncated or incomplete provider result can affect FIFO pairing.
-- Swaps involving native assets without a token contract are omitted from token-specific holding pairs. Symbols and raw amounts are provider values and are not converted for decimals or USD value.
+- The wallet query is capped at 1,000 returned DEX trades and examines a 90-day lookback. A truncated or incomplete provider result can affect FIFO pairing, P&L, and the experience count.
+- Swaps involving native assets without a token contract are omitted from token-specific holding pairs. Some trades lack USD pricing or use different quote assets, so their P&L can be unavailable. Symbols and raw amounts are provider values and are not converted for decimals or USD value.
 - Etherscan transfer fallback is not equivalent to verified trading activity: a transfer may be an airdrop, bridge movement, or wallet transfer rather than a buy or sale.
 - Data comes from public third-party APIs and may be delayed, incomplete, rate-limited, or temporarily unavailable. A provider error is reported rather than silently switching data sources.
 - Cached analysis and provider responses expire from shared Upstash Redis after 5 minutes; set both Upstash credentials in the server environment.

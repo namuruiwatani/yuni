@@ -14,7 +14,7 @@ const ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/;
 const TRANSACTION_PATTERN = /^0x[0-9a-fA-F]{64}$/;
 const MAX_BUYERS = 20;
 const RECENT_BUYER_HOURS = 24;
-const WALLET_SWAP_DAYS = 30;
+const WALLET_SWAP_DAYS = 90;
 const RESPONSE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 type AnalyzeType = "token" | "wallet";

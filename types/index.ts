@@ -8,9 +8,25 @@ export interface WalletSwapEvent {
   timestamp: number;
   side: "buy" | "sell";
   transactionHash: `0x${string}`;
-  amount?: string;
+  amount?: string | number;
   symbol?: string;
   dex?: string;
+  priceUsd?: string | number;
+  quoteAmount?: string | number;
+  quoteAsset?: string;
+  quoteSymbol?: string;
+}
+
+export interface CompletedWalletTrade {
+  tokenAddress: EvmAddress;
+  symbol?: string;
+  boughtAt: number;
+  soldAt: number;
+  durationSeconds: number;
+  amount?: string;
+  pnlPercent: number | null;
+  pnlCurrency: string | null;
+  pnlSource: "usd" | "quote-token" | "unavailable";
 }
 
 export type TokenTradeEvent = WalletSwapEvent;

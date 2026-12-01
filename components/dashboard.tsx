@@ -15,7 +15,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
-import type { WalletFlag, TokenTradeEvent } from "@/types";
+import type {
+  CompletedWalletTrade,
+  WalletFlag,
+  TokenTradeEvent,
+} from "@/types";
 
 type AnalyzeType = "token" | "wallet";
 
@@ -24,6 +28,9 @@ type WalletResult = {
   history: TokenTradeEvent[];
   flag: WalletFlag;
   reason: string;
+  lowActivity: boolean;
+  completedTrades90d: number;
+  trades: CompletedWalletTrade[];
   historySource: string;
   historyType: "dex-swaps" | "transfer-fallback";
 };
@@ -73,6 +80,24 @@ function formatDate(timestamp: number | undefined) {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(timestamp * 1000));
+}
+
+function formatHoldDuration(seconds: number) {
+  const days = Math.floor(seconds / 86_400);
+  const hours = Math.floor((seconds % 86_400) / 3_600);
+  const minutes = Math.floor((seconds % 3_600) / 60);
+  if (days > 0) return `${days}d ${hours}h`;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  return `${minutes}m`;
+}
+
+function formatPnlPercent(value: number | null) {
+  if (value === null || !Number.isFinite(value)) return "P&L unavailable";
+  const rounded = Math.round(value * 10) / 10;
+  const formatted = Number.isInteger(rounded)
+    ? rounded.toFixed(0)
+    : rounded.toFixed(1);
+  return `${rounded > 0 ? "+" : ""}${formatted}%`;
 }
 
 function CopyButton({ value }: { value: string }) {
@@ -328,7 +353,14 @@ function FragmentRow({
           </div>
         </td>
         <td className="px-4 py-4">
-          <FlagBadge flag={buyer.flag} />
+          <div className="flex flex-col items-start gap-1.5">
+            <FlagBadge flag={buyer.flag} />
+            {buyer.lowActivity && (
+              <Badge variant="outline" className="text-[10px] text-amber-200">
+                Low activity · {buyer.completedTrades90d}/5
+              </Badge>
+            )}
+          </div>
         </td>
         <td
           className="max-w-[280px] truncate px-4 py-4 text-xs text-muted-foreground"
@@ -344,6 +376,37 @@ function FragmentRow({
         <tr className="border-b border-border bg-background/50">
           <td colSpan={4} className="px-5 py-4">
             <MiniTradeChart history={buyer.history} />
+            {buyer.trades.length > 0 && (
+              <div className="mt-3 divide-y divide-border rounded-lg border border-border">
+                {buyer.trades
+                  .slice()
+                  .sort((left, right) => right.soldAt - left.soldAt)
+                  .slice(0, 5)
+                  .map((trade) => (
+                    <div
+                      key={`${trade.tokenAddress}:${trade.boughtAt}:${trade.soldAt}`}
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[11px]"
+                    >
+                      <span className="text-muted-foreground">
+                        {trade.symbol ?? shorten(trade.tokenAddress, 8, 6)} ·
+                        held {formatHoldDuration(trade.durationSeconds)}
+                      </span>
+                      <span
+                        className={
+                          trade.pnlPercent === null
+                            ? "text-muted-foreground"
+                            : trade.pnlPercent >= 0
+                              ? "text-emerald-300"
+                              : "text-rose-300"
+                        }
+                      >
+                        {formatPnlPercent(trade.pnlPercent)}
+                        {trade.pnlCurrency ? ` ${trade.pnlCurrency}` : ""}
+                      </span>
+                    </div>
+                  ))}
+              </div>
+            )}
           </td>
         </tr>
       )}
@@ -364,6 +427,13 @@ function WalletResults({ data }: { data: WalletResponse }) {
       .sort((a, b) => b.timestamp - a.timestamp)
       .slice(0, 10);
   }, [data.history]);
+  const recentTrades = useMemo(
+    () =>
+      [...data.trades]
+        .sort((left, right) => right.soldAt - left.soldAt)
+        .slice(0, 10),
+    [data.trades],
+  );
 
   return (
     <section className="mt-8 space-y-5">
@@ -380,6 +450,14 @@ function WalletResults({ data }: { data: WalletResponse }) {
               </span>
               <CopyButton value={data.walletAddress} />
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span>{data.completedTrades90d} completed trades in 90 days</span>
+              {data.lowActivity && (
+                <Badge variant="outline" className="text-amber-200">
+                  Low activity · fewer than 5
+                </Badge>
+              )}
+            </div>
           </div>
           <p className="max-w-lg text-sm leading-relaxed text-foreground/85">
             {data.reason}
@@ -388,6 +466,49 @@ function WalletResults({ data }: { data: WalletResponse }) {
         <p className="mt-5 border-t border-border pt-4 text-[11px] leading-relaxed text-muted-foreground">
           {data.historySource}
         </p>
+      </div>
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="border-b border-border px-5 py-4">
+          <h2 className="text-sm font-semibold">
+            Completed trades and P&amp;L
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            FIFO-matched buy and sell pairs, up to the latest 10
+          </p>
+        </div>
+        {recentTrades.length === 0 ? (
+          <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+            No completed buy/sell pairs are available.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {recentTrades.map((trade) => (
+              <li
+                key={`${trade.tokenAddress}:${trade.boughtAt}:${trade.soldAt}`}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+              >
+                <div>
+                  <p className="text-xs font-medium">
+                    {trade.symbol ?? shorten(trade.tokenAddress, 8, 6)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Held {formatHoldDuration(trade.durationSeconds)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p
+                    className={`text-xs font-medium ${trade.pnlPercent === null ? "text-muted-foreground" : trade.pnlPercent >= 0 ? "text-emerald-300" : "text-rose-300"}`}
+                  >
+                    {formatPnlPercent(trade.pnlPercent)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    {trade.pnlCurrency ?? "no comparable price"}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="border-b border-border px-5 py-4">
