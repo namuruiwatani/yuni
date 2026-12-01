@@ -1,4 +1,4 @@
-import type { EvmAddress, TokenTradeEvent } from "@/types";
+import type { EvmAddress, WalletSwapEvent } from "@/types";
 
 export interface BitqueryTrade {
   Block: { Time: string; Number?: string };
@@ -16,8 +16,24 @@ export interface BitqueryTrade {
   };
 }
 
+export interface BitquerySwapTrade {
+  Block: { Time: string; Number?: string };
+  Transaction: { Hash: string; From: string };
+  Trade: {
+    Buy: {
+      Amount?: string;
+      Currency?: { Symbol?: string; SmartContract?: string };
+    };
+    Sell: {
+      Amount?: string;
+      Currency?: { Symbol?: string; SmartContract?: string };
+    };
+    Dex?: { ProtocolName?: string; ProtocolFamily?: string };
+  };
+}
+
 export interface BitqueryResponse {
-  data?: { EVM?: { DEXTrades?: BitqueryTrade[] } };
+  data?: { EVM?: { DEXTrades?: Array<BitqueryTrade | BitquerySwapTrade> } };
   errors?: Array<{ message?: string }>;
 }
 
@@ -73,4 +89,4 @@ export interface EtherscanTransaction {
 }
 
 export type RecentBuyer = EvmAddress;
-export type WalletTokenHistory = TokenTradeEvent[];
+export type WalletTokenHistory = WalletSwapEvent[];
