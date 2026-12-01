@@ -3,10 +3,9 @@
 import { useMemo, useState } from "react";
 import {
   CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceLine,
   ResponsiveContainer,
+  Scatter,
+  ScatterChart,
   Tooltip,
   XAxis,
   YAxis,
@@ -100,6 +99,21 @@ function formatPnlPercent(value: number | null) {
   return `${rounded > 0 ? "+" : ""}${formatted}%`;
 }
 
+function walletMetrics(buyer: WalletResult) {
+  const holding = buyer.trades.length
+    ? buyer.trades.reduce((sum, trade) => sum + trade.durationSeconds, 0) /
+      buyer.trades.length
+    : null;
+  const pricedTrades = buyer.trades.filter(
+    (trade) => trade.pnlPercent !== null && Number.isFinite(trade.pnlPercent),
+  );
+  const pnl = pricedTrades.length
+    ? pricedTrades.reduce((sum, trade) => sum + (trade.pnlPercent ?? 0), 0) /
+      pricedTrades.length
+    : null;
+  return { holding, pnl };
+}
+
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -131,35 +145,43 @@ function CopyButton({ value }: { value: string }) {
 }
 
 function MiniTradeChart({ history }: { history: TokenTradeEvent[] }) {
+  const hasPrices = history.some((event) => Number(event.priceUsd) > 0);
+  const metric = hasPrices ? "priceUsd" : "amount";
   const data = useMemo(
     () =>
       [...history]
+        .filter((event) => {
+          const value = Number(event[metric]);
+          return Number.isFinite(value) && value > 0;
+        })
         .sort((a, b) => a.timestamp - b.timestamp)
         .slice(-10)
-        .map((event, index) => ({
-          index: index + 1,
-          signal: event.side === "buy" ? 1 : -1,
-          side: event.side,
-          timestamp: event.timestamp,
-          token: event.tokenAddress,
+        .map((event) => ({
+          ...event,
+          value: Number(event[metric]),
         })),
-    [history],
+    [history, metric],
   );
 
   if (!data.length) {
     return (
       <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
-        No transaction history available
+        No {hasPrices ? "priced" : "sized"} swap data available to chart
       </div>
     );
   }
 
   return (
-    <div className="h-36 w-full rounded-lg border border-border bg-background/60 p-3">
+    <div className="h-52 w-full rounded-lg border border-border bg-background/60 p-3">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-xs font-medium text-muted-foreground">
-          Last {data.length} swap events
-        </p>
+        <div>
+          <p className="text-xs font-medium text-foreground">
+            Recent token swaps
+          </p>
+          <p className="mt-0.5 text-[10px] text-muted-foreground">
+            Y-axis: {hasPrices ? "price (USD)" : "token amount"}
+          </p>
+        </div>
         <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <i className="size-1.5 rounded-full bg-emerald-400" />
@@ -171,27 +193,40 @@ function MiniTradeChart({ history }: { history: TokenTradeEvent[] }) {
           </span>
         </div>
       </div>
-      <ResponsiveContainer width="100%" height="78%">
-        <LineChart
-          data={data}
-          margin={{ top: 4, right: 6, left: 0, bottom: 0 }}
-        >
-          <CartesianGrid
-            vertical={false}
-            stroke="hsl(220 13% 18%)"
-            strokeDasharray="3 3"
-          />
-          <XAxis dataKey="index" hide />
-          <YAxis
-            domain={[-1, 1]}
-            ticks={[-1, 1]}
-            tickFormatter={(value) => (value === 1 ? "In" : "Out")}
-            width={28}
+      <ResponsiveContainer width="100%" height="76%">
+        <ScatterChart margin={{ top: 4, right: 12, left: 4, bottom: 4 }}>
+          <CartesianGrid stroke="hsl(220 13% 18%)" strokeDasharray="3 3" />
+          <XAxis
+            dataKey="timestamp"
+            type="number"
+            scale="time"
+            domain={["dataMin", "dataMax"]}
+            tickFormatter={(value) =>
+              new Intl.DateTimeFormat("en", {
+                month: "short",
+                day: "numeric",
+              }).format(new Date(Number(value) * 1000))
+            }
             tick={{ fill: "hsl(215 11% 62%)", fontSize: 10 }}
             axisLine={false}
             tickLine={false}
+            name="Time"
           />
-          <ReferenceLine y={0} stroke="hsl(220 13% 24%)" />
+          <YAxis
+            dataKey="value"
+            type="number"
+            domain={["auto", "auto"]}
+            tickFormatter={(value) =>
+              hasPrices
+                ? `$${Number(value).toPrecision(2)}`
+                : Number(value).toPrecision(2)
+            }
+            width={hasPrices ? 52 : 42}
+            tick={{ fill: "hsl(215 11% 62%)", fontSize: 10 }}
+            axisLine={false}
+            tickLine={false}
+            name={hasPrices ? "Price (USD)" : "Token amount"}
+          />
           <Tooltip
             contentStyle={{
               background: "hsl(224 17% 9%)",
@@ -200,22 +235,26 @@ function MiniTradeChart({ history }: { history: TokenTradeEvent[] }) {
               fontSize: 12,
             }}
             labelFormatter={(_, payload) =>
-              payload?.[0] ? formatDate(payload[0].payload.timestamp) : ""
+              payload?.[0] ? formatDate(payload[0].payload.timestamp) : "Swap"
             }
-            formatter={(value) => [
-              value === 1 ? "Buy swap" : "Sell swap",
-              "Direction",
+            formatter={(value, _name, item) => [
+              `${hasPrices ? "$" : ""}${Number(value).toPrecision(5)}${hasPrices ? " USD" : ""}`,
+              item.payload.side === "buy" ? "Buy" : "Sell",
             ]}
           />
-          <Line
-            dataKey="signal"
-            type="linear"
-            stroke="hsl(157 68% 43%)"
-            strokeWidth={2}
-            dot={{ r: 3, fill: "hsl(157 68% 43%)", strokeWidth: 0 }}
-            activeDot={{ r: 5 }}
+          <Scatter
+            name="Buy"
+            data={data.filter((event) => event.side === "buy")}
+            fill="hsl(157 68% 43%)"
+            shape="circle"
           />
-        </LineChart>
+          <Scatter
+            name="Sell"
+            data={data.filter((event) => event.side === "sell")}
+            fill="hsl(350 82% 63%)"
+            shape="diamond"
+          />
+        </ScatterChart>
       </ResponsiveContainer>
     </div>
   );
@@ -252,20 +291,82 @@ function LoadingState({ type }: { type: AnalyzeType }) {
 
 function TokenResults({ data }: { data: TokenResponse }) {
   const [expanded, setExpanded] = useState<string | null>(null);
-  const buyers = useMemo(
-    () =>
-      [...data.buyers].sort(
-        (a, b) => latestActivity(b.history) - latestActivity(a.history),
-      ),
-    [data.buyers],
-  );
+  const [sortKey, setSortKey] = useState<"flag" | "holding" | "pnl">("flag");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [redOnly, setRedOnly] = useState(false);
+  const buyers = useMemo(() => {
+    const flagOrder: Record<WalletFlag, number> = {
+      red: 0,
+      yellow: 1,
+      green: 2,
+      unknown: 3,
+    };
+    return data.buyers
+      .filter((buyer) => !redOnly || buyer.flag === "red")
+      .slice()
+      .sort((left, right) => {
+        let comparison = 0;
+        if (sortKey === "flag") {
+          comparison = flagOrder[left.flag] - flagOrder[right.flag];
+        } else {
+          const leftValue = walletMetrics(left)[sortKey];
+          const rightValue = walletMetrics(right)[sortKey];
+          if (leftValue === null || rightValue === null) {
+            if (leftValue === null && rightValue !== null) return 1;
+            if (leftValue !== null && rightValue === null) return -1;
+          }
+          comparison =
+            leftValue === null
+              ? rightValue === null
+                ? 0
+                : 1
+              : rightValue === null
+                ? -1
+                : leftValue - rightValue;
+        }
+        return (
+          (sortDirection === "asc" ? comparison : -comparison) ||
+          latestActivity(right.history) - latestActivity(left.history)
+        );
+      });
+  }, [data.buyers, redOnly, sortDirection, sortKey]);
 
-  if (buyers.length === 0) {
+  function toggleSort(key: "flag" | "holding" | "pnl") {
+    if (sortKey === key) {
+      setSortDirection((current) => (current === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDirection(key === "flag" ? "asc" : "desc");
+    }
+  }
+
+  if (data.buyers.length === 0) {
     return (
       <EmptyState
         title="No recent buyers found"
         detail={`No wallets bought this token in the last ${data.hours} hours.`}
       />
+    );
+  }
+
+  if (buyers.length === 0) {
+    return (
+      <div className="mt-8 rounded-xl border border-dashed border-border bg-card/60 px-6 py-12 text-center">
+        <h2 className="text-sm font-semibold">No red wallets in this result</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Turn off the red-only filter to see all {data.buyers.length} recent
+          buyers.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-4"
+          onClick={() => setRedOnly(false)}
+        >
+          Show all buyers
+        </Button>
+      </div>
     );
   }
 
@@ -276,18 +377,86 @@ function TokenResults({ data }: { data: TokenResponse }) {
           <h2 className="text-sm font-semibold">Recent buyers</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             Wallet behavior from up to 20 recent buyers
+            {redOnly ? ` · ${buyers.length} red` : ""}
           </p>
         </div>
-        <Badge variant="outline" className="font-mono text-muted-foreground">
-          {shorten(data.tokenAddress, 8, 6)}
-        </Badge>
+        <div className="flex items-center gap-3">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={redOnly}
+              onChange={(event) => setRedOnly(event.target.checked)}
+              className="size-3.5 accent-rose-400"
+            />
+            Red only
+          </label>
+          <Badge variant="outline" className="font-mono text-muted-foreground">
+            {shorten(data.tokenAddress, 8, 6)}
+          </Badge>
+        </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[740px] border-collapse text-left">
+        <table className="w-full min-w-[980px] border-collapse text-left">
           <thead>
             <tr className="border-b border-border text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               <th className="px-5 py-3 font-medium">Address</th>
-              <th className="px-4 py-3 font-medium">Flag</th>
+              <th
+                className="px-4 py-3 font-medium"
+                aria-sort={
+                  sortKey === "flag"
+                    ? sortDirection === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+              >
+                <button type="button" onClick={() => toggleSort("flag")}>
+                  Flag
+                  {sortKey === "flag"
+                    ? sortDirection === "asc"
+                      ? " ↑"
+                      : " ↓"
+                    : " ↕"}
+                </button>
+              </th>
+              <th
+                className="px-4 py-3 font-medium"
+                aria-sort={
+                  sortKey === "holding"
+                    ? sortDirection === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+              >
+                <button type="button" onClick={() => toggleSort("holding")}>
+                  Avg. holding
+                  {sortKey === "holding"
+                    ? sortDirection === "asc"
+                      ? " ↑"
+                      : " ↓"
+                    : " ↕"}
+                </button>
+              </th>
+              <th
+                className="px-4 py-3 font-medium"
+                aria-sort={
+                  sortKey === "pnl"
+                    ? sortDirection === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+              >
+                <button type="button" onClick={() => toggleSort("pnl")}>
+                  Avg. P&amp;L
+                  {sortKey === "pnl"
+                    ? sortDirection === "asc"
+                      ? " ↑"
+                      : " ↓"
+                    : " ↕"}
+                </button>
+              </th>
               <th className="px-4 py-3 font-medium">Reason</th>
               <th className="px-5 py-3 font-medium">Last activity</th>
             </tr>
@@ -302,6 +471,8 @@ function TokenResults({ data }: { data: TokenResponse }) {
                   buyer={buyer}
                   expanded={isOpen}
                   activity={activity}
+                  metrics={walletMetrics(buyer)}
+                  tokenAddress={data.tokenAddress}
                   onToggle={() =>
                     setExpanded(isOpen ? null : buyer.walletAddress)
                   }
@@ -323,11 +494,15 @@ function FragmentRow({
   buyer,
   expanded,
   activity,
+  metrics,
+  tokenAddress,
   onToggle,
 }: {
   buyer: WalletResult;
   expanded: boolean;
   activity: number;
+  metrics: ReturnType<typeof walletMetrics>;
+  tokenAddress: string;
   onToggle: () => void;
 }) {
   return (
@@ -343,6 +518,8 @@ function FragmentRow({
           }
         }}
         tabIndex={0}
+        role="button"
+        aria-label={`${buyer.walletAddress}, ${flagLabels[buyer.flag]} flag. Expand wallet details`}
       >
         <td className="px-5 py-4">
           <div className="flex items-center gap-2">
@@ -362,6 +539,12 @@ function FragmentRow({
             )}
           </div>
         </td>
+        <td className="px-4 py-4 text-xs text-muted-foreground">
+          {metrics.holding === null ? "—" : formatHoldDuration(metrics.holding)}
+        </td>
+        <td className="px-4 py-4 text-xs text-muted-foreground">
+          {formatPnlPercent(metrics.pnl)}
+        </td>
         <td
           className="max-w-[280px] truncate px-4 py-4 text-xs text-muted-foreground"
           title={buyer.reason}
@@ -374,8 +557,46 @@ function FragmentRow({
       </tr>
       {expanded && (
         <tr className="border-b border-border bg-background/50">
-          <td colSpan={4} className="px-5 py-4">
-            <MiniTradeChart history={buyer.history} />
+          <td colSpan={6} className="space-y-4 px-5 py-4">
+            <MiniTradeChart
+              history={buyer.history.filter(
+                (event) =>
+                  event.tokenAddress.toLowerCase() ===
+                  tokenAddress.toLowerCase(),
+              )}
+            />
+            <details className="rounded-lg border border-border bg-card/70">
+              <summary className="cursor-pointer px-3 py-2.5 text-xs font-medium hover:bg-accent/40">
+                Why this flag?
+              </summary>
+              <div className="grid gap-3 border-t border-border px-3 py-3 sm:grid-cols-3">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    Flag rationale
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed">{buyer.reason}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    Average completed holding
+                  </p>
+                  <p className="mt-1 text-xs">
+                    {metrics.holding === null
+                      ? "No completed trades"
+                      : formatHoldDuration(metrics.holding)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    90-day activity / average P&amp;L
+                  </p>
+                  <p className="mt-1 text-xs">
+                    {buyer.completedTrades90d} completed trades ·{" "}
+                    {formatPnlPercent(metrics.pnl)}
+                  </p>
+                </div>
+              </div>
+            </details>
             {buyer.trades.length > 0 && (
               <div className="mt-3 divide-y divide-border rounded-lg border border-border">
                 {buyer.trades
@@ -521,8 +742,8 @@ function WalletResults({ data }: { data: WalletResponse }) {
           <div className="px-5 py-10 text-center">
             <p className="text-sm font-medium">No token history found</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              This wallet has no ERC-20 transfer records in the provider
-              response.
+              No token swap or transfer history was returned by the selected
+              data providers for this wallet.
             </p>
           </div>
         ) : (
