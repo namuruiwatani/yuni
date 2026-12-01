@@ -24,7 +24,7 @@ describe("Bitquery parsers", () => {
       "0x1111111111111111111111111111111111111111",
       "0x4444444444444444444444444444444444444444",
     );
-    expect(history.map(({ side }) => side)).toEqual(["buy", "sell"]);
+    expect(history.map(({ side }) => side)).toEqual(["sell", "buy"]);
     expect(history[0].timestamp).toBe(1795989600);
   });
   it("returns an empty list for an empty GraphQL result", () => {

@@ -1,4 +1,4 @@
-import type { TokenTradeEvent, WalletFlag } from "@/types";
+import type { WalletFlag, WalletSwapEvent } from "@/types";
 
 export interface WalletScore {
   flag: WalletFlag;
@@ -20,51 +20,47 @@ function formatDuration(seconds: number): string {
   return `${remainder}s`;
 }
 
-function getHoldingDurations(history: readonly TokenTradeEvent[]): number[] {
-  const sorted = history
-    .map((event, index) => ({ event, index }))
+function getHoldingDurations(swaps: readonly WalletSwapEvent[]): number[] {
+  const sorted = swaps
+    .map((swap, index) => ({ swap, index }))
     .filter(
-      ({ event }) => Number.isFinite(event.timestamp) && event.timestamp >= 0,
+      ({ swap }) => Number.isFinite(swap.timestamp) && swap.timestamp >= 0,
     )
     .sort(
       (left, right) =>
-        left.event.timestamp - right.event.timestamp ||
-        left.index - right.index,
+        left.swap.timestamp - right.swap.timestamp || left.index - right.index,
     );
 
   const openBuys = new Map<string, number[]>();
   const durations: number[] = [];
 
-  for (const { event } of sorted) {
-    const token = event.tokenAddress.toLowerCase();
-    if (event.side === "buy") {
+  for (const { swap } of sorted) {
+    const token = swap.tokenAddress.toLowerCase();
+    if (swap.side === "buy") {
       const buys = openBuys.get(token) ?? [];
-      buys.push(event.timestamp);
+      buys.push(swap.timestamp);
       openBuys.set(token, buys);
       continue;
     }
 
-    const buys = openBuys.get(token);
-    const boughtAt = buys?.shift();
-    if (boughtAt !== undefined) durations.push(event.timestamp - boughtAt);
+    const boughtAt = openBuys.get(token)?.shift();
+    if (boughtAt !== undefined) durations.push(swap.timestamp - boughtAt);
   }
 
   return durations.filter((duration) => duration >= 0);
 }
 
-export function scoreWallet(
-  walletHistory: readonly TokenTradeEvent[],
-): WalletScore {
-  if (walletHistory.length === 0) {
-    return { flag: "unknown", reason: "No wallet history is available." };
+export function scoreWallet(swaps: readonly WalletSwapEvent[]): WalletScore {
+  if (swaps.length === 0) {
+    return { flag: "unknown", reason: "No wallet swap history is available." };
   }
 
-  const durations = getHoldingDurations(walletHistory);
+  const durations = getHoldingDurations(swaps);
   if (durations.length === 0) {
     return {
       flag: "unknown",
       reason:
-        "No completed buy-and-sell history is available to measure holding time.",
+        "No completed buy-and-sell swap pair is available to measure holding time.",
     };
   }
 

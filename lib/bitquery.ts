@@ -8,7 +8,7 @@ import type {
 } from "@/types/api";
 
 const ENDPOINT = "https://streaming.bitquery.io/graphql";
-const BUYERS_QUERY = `query RecentTokenBuyers($token: String!, $since: DateTime!) { EVM(network: eth) { DEXTrades(limit: {count: 500}, orderBy: {descending: Block_Time}, where: {Block: {Time: {since: $since}}, Trade: {Sell: {Currency: {SmartContract: {is: $token}}}}}) { Block { Time Number } Transaction { Hash From } Trade { Buy { Amount Currency { Symbol SmartContract } } Sell { Amount Buyer Currency { Symbol SmartContract } } } } } }`;
+const BUYERS_QUERY = `query RecentTokenBuyers($token: String!, $since: DateTime!) { EVM(network: eth) { DEXTrades(limit: {count: 500}, orderBy: {descending: Block_Time}, where: {Block: {Time: {since: $since}}, Trade: {Buy: {Currency: {SmartContract: {is: $token}}}}}) { Block { Time Number } Transaction { Hash From } Trade { Buy { Amount Currency { Symbol SmartContract } } Sell { Amount Buyer Currency { Symbol SmartContract } } } } } }`;
 const HISTORY_QUERY = `query WalletTokenHistory($wallet: String!, $token: String!) { EVM(network: eth) { DEXTrades(limit: {count: 1000}, orderBy: {ascending: Block_Time}, where: {Transaction: {From: {is: $wallet}}, any: [{Trade: {Sell: {Currency: {SmartContract: {is: $token}}}}}, {Trade: {Buy: {Currency: {SmartContract: {is: $token}}}}}]}) { Block { Time Number } Transaction { Hash From } Trade { Buy { Amount Currency { Symbol SmartContract } } Sell { Amount Buyer Currency { Symbol SmartContract } } } } } }`;
 
 function parseTrades(payload: BitqueryResponse): BitqueryTrade[] {
@@ -49,7 +49,7 @@ export function parseWalletHistory(
         walletAddress: wallet as `0x${string}`,
         tokenAddress: token as `0x${string}`,
         timestamp: Math.floor(new Date(trade.Block.Time).getTime() / 1000),
-        side: tokenIsSold ? "buy" : "sell",
+        side: tokenIsSold ? "sell" : "buy",
         transactionHash: trade.Transaction.Hash as `0x${string}`,
       },
     ];

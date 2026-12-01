@@ -56,7 +56,7 @@ describe("scoreWallet", () => {
   it("returns unknown when the history is empty", () => {
     expect(scoreWallet([])).toEqual({
       flag: "unknown",
-      reason: "No wallet history is available.",
+      reason: "No wallet swap history is available.",
     });
   });
 
