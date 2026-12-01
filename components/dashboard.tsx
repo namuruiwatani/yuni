@@ -24,6 +24,7 @@ type WalletResult = {
   flag: WalletFlag;
   reason: string;
   historySource: string;
+  historyType: "dex-swaps" | "transfer-fallback";
 };
 
 type TokenResponse = {
@@ -130,16 +131,16 @@ function MiniTradeChart({ history }: { history: TokenTradeEvent[] }) {
     <div className="h-36 w-full rounded-lg border border-border bg-background/60 p-3">
       <div className="mb-2 flex items-center justify-between">
         <p className="text-xs font-medium text-muted-foreground">
-          Last {data.length} transfers
+          Last {data.length} swap events
         </p>
         <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <i className="size-1.5 rounded-full bg-emerald-400" />
-            Inbound
+            Buy
           </span>
           <span className="flex items-center gap-1.5">
             <i className="size-1.5 rounded-full bg-rose-400" />
-            Outbound
+            Sell
           </span>
         </div>
       </div>
@@ -175,7 +176,7 @@ function MiniTradeChart({ history }: { history: TokenTradeEvent[] }) {
               payload?.[0] ? formatDate(payload[0].payload.timestamp) : ""
             }
             formatter={(value) => [
-              value === 1 ? "Inbound transfer" : "Outbound transfer",
+              value === 1 ? "Buy swap" : "Sell swap",
               "Direction",
             ]}
           />
@@ -284,8 +285,8 @@ function TokenResults({ data }: { data: TokenResponse }) {
         </table>
       </div>
       <div className="border-t border-border px-5 py-3 text-[11px] leading-relaxed text-muted-foreground">
-        Flags use ERC-20 transfer directions as a proxy. Transfers are not
-        necessarily swaps or sales.
+        DEX swaps are matched from Bitquery data. Wallets without returned swaps
+        use an explicitly marked ERC-20 transfer fallback.
       </div>
     </section>
   );
@@ -390,7 +391,7 @@ function WalletResults({ data }: { data: WalletResponse }) {
         <div className="border-b border-border px-5 py-4">
           <h2 className="text-sm font-semibold">Recent tokens</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Latest token transfers grouped by token contract
+            Latest token swap activity grouped by token contract
           </p>
         </div>
         {tokens.length === 0 ? (
@@ -423,7 +424,7 @@ function WalletResults({ data }: { data: WalletResponse }) {
                         : "border-rose-400/20 text-rose-300"
                     }
                   >
-                    {event.side === "buy" ? "Inbound" : "Outbound"}
+                    {event.side === "buy" ? "Buy" : "Sell"}
                   </Badge>
                   <time>{formatDate(event.timestamp)}</time>
                 </div>
@@ -432,8 +433,9 @@ function WalletResults({ data }: { data: WalletResponse }) {
           </ul>
         )}
         <div className="border-t border-border px-5 py-3 text-[11px] leading-relaxed text-muted-foreground">
-          Transfer direction is shown as inbound/outbound; it does not prove a
-          buy or sell.
+          {data.historyType === "transfer-fallback"
+            ? "Fallback history is based on transfer direction and does not prove a buy or sell."
+            : "Activity is based on indexed Bitquery DEX swaps; some protocols or events may be missing."}
         </div>
       </div>
     </section>
@@ -527,7 +529,7 @@ export function Dashboard() {
             Follow the wallets behind a token
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Review recent token buyers and see how their past transfer activity
+            Review recent token buyers and see how their past DEX swap activity
             measures up.
           </p>
         </section>
@@ -609,8 +611,8 @@ export function Dashboard() {
         )}
 
         <footer className="mx-auto mt-14 max-w-3xl border-t border-border/70 pt-5 text-center text-[11px] leading-relaxed text-muted-foreground">
-          Wallet flags are heuristic signals based on public ERC-20 transfer
-          history, not financial advice or verified trade execution.
+          Wallet flags are heuristic signals based on indexed DEX swaps where
+          available, with an ERC-20 transfer fallback, not financial advice.
         </footer>
       </div>
     </main>
