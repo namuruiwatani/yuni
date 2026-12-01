@@ -1,19 +1,20 @@
 import { getRecentBuyers } from "@/lib/bitquery";
+import { getWalletSwaps } from "@/lib/bitquery-swaps";
 import { withCache } from "@/lib/cache";
 import { ApiError } from "@/lib/api/http";
 import { getTokenTransfers } from "@/lib/etherscan";
 import { scoreWallet } from "@/lib/heuristics";
 import type { EtherscanTokenTransfer } from "@/types/api";
-import type { TokenTradeEvent } from "@/types";
+import type { WalletSwapEvent } from "@/types";
 
 export const runtime = "nodejs";
 
 const ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/;
+const TRANSACTION_PATTERN = /^0x[0-9a-fA-F]{64}$/;
 const MAX_BUYERS = 20;
 const RECENT_BUYER_HOURS = 24;
+const WALLET_SWAP_DAYS = 30;
 const RESPONSE_CACHE_TTL_MS = 5 * 60 * 1000;
-const HISTORY_BASIS =
-  "Etherscan ERC-20 transfer direction; transfers are not necessarily trades.";
 
 type AnalyzeType = "token" | "wallet";
 
@@ -22,17 +23,17 @@ interface AnalyzeRequest {
   type: AnalyzeType;
 }
 
-function toEvents(
+function toTransferEvents(
   walletAddress: string,
   transfers: EtherscanTokenTransfer[],
-): TokenTradeEvent[] {
+): WalletSwapEvent[] {
   const wallet = walletAddress.toLowerCase();
   return transfers.flatMap((transfer) => {
     if (
       !ADDRESS_PATTERN.test(transfer.contractAddress) ||
       !ADDRESS_PATTERN.test(transfer.from) ||
       !ADDRESS_PATTERN.test(transfer.to) ||
-      !/^0x[0-9a-fA-F]{64}$/.test(transfer.hash)
+      !TRANSACTION_PATTERN.test(transfer.hash)
     ) {
       return [];
     }
@@ -52,6 +53,8 @@ function toEvents(
         timestamp,
         side,
         transactionHash: transfer.hash.toLowerCase() as `0x${string}`,
+        amount: transfer.value,
+        symbol: transfer.tokenSymbol,
       },
     ];
   });
@@ -78,13 +81,24 @@ async function getTransfersWithRetry(
 }
 
 async function analyzeWallet(walletAddress: string) {
-  const transfers = await getTransfersWithRetry(walletAddress);
-  const history = toEvents(walletAddress, transfers);
+  const swaps = await getWalletSwaps(walletAddress, WALLET_SWAP_DAYS);
+  const usedFallback = swaps.length === 0;
+  const history = usedFallback
+    ? toTransferEvents(
+        walletAddress,
+        await getTransfersWithRetry(walletAddress),
+      )
+    : swaps;
+  const historySource = usedFallback
+    ? "Fallback: Etherscan ERC-20 transfers (direction-based estimates; not verified swaps). No Bitquery DEX swaps were returned for the last 30 days."
+    : `Bitquery DEX swaps from the last ${WALLET_SWAP_DAYS} days. Only indexed and matched swaps are included.`;
+
   return {
     walletAddress,
     history,
     ...scoreWallet(history),
-    historySource: HISTORY_BASIS,
+    historySource,
+    historyType: usedFallback ? "transfer-fallback" : "dex-swaps",
   };
 }
 
