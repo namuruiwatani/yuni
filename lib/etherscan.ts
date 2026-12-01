@@ -1,4 +1,5 @@
 import { withCache } from "@/lib/cache";
+import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
 import { ApiError, fetchJson } from "@/lib/api/http";
 import type {
   EtherscanResult,
@@ -26,13 +27,14 @@ export function parseEtherscanList<T>(payload: EtherscanResult<T[]>): T[] {
 async function request<T>(
   walletAddress: string,
   action: "tokentx" | "txlist",
+  chain: ChainId,
 ): Promise<T[]> {
   const apiKey = process.env.ETHERSCAN_API_KEY;
   if (!apiKey)
     throw new ApiError("ETHERSCAN_API_KEY is not configured", "provider");
   const url = new URL(ENDPOINT);
   url.search = new URLSearchParams({
-    chainid: process.env.ETHERSCAN_CHAIN_ID || "1",
+    chainid: String(SUPPORTED_CHAINS[chain].chainId),
     module: "account",
     action,
     address: walletAddress,
@@ -49,18 +51,20 @@ async function request<T>(
 
 export function getTokenTransfers(
   walletAddress: string,
+  chain: ChainId = DEFAULT_CHAIN,
 ): Promise<EtherscanTokenTransfer[]> {
   const wallet = walletAddress.toLowerCase();
-  return withCache(`etherscan:tokentx:${wallet}`, () =>
-    request<EtherscanTokenTransfer>(wallet, "tokentx"),
+  return withCache(`etherscan:tokentx:${chain}:${wallet}`, () =>
+    request<EtherscanTokenTransfer>(wallet, "tokentx", chain),
   );
 }
 
 export function getTxList(
   walletAddress: string,
+  chain: ChainId = DEFAULT_CHAIN,
 ): Promise<EtherscanTransaction[]> {
   const wallet = walletAddress.toLowerCase();
-  return withCache(`etherscan:txlist:${wallet}`, () =>
-    request<EtherscanTransaction>(wallet, "txlist"),
+  return withCache(`etherscan:txlist:${chain}:${wallet}`, () =>
+    request<EtherscanTransaction>(wallet, "txlist", chain),
   );
 }

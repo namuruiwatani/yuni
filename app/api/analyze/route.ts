@@ -1,6 +1,7 @@
 import { getRecentBuyers } from "@/lib/bitquery";
 import { getWalletSwaps } from "@/lib/bitquery-swaps";
 import { withCache } from "@/lib/cache";
+import { DEFAULT_CHAIN, parseChain, type ChainId } from "@/lib/chains";
 import { ApiError } from "@/lib/api/http";
 import { getTokenTransfers } from "@/lib/etherscan";
 import { scoreWallet } from "@/lib/heuristics";
@@ -21,6 +22,7 @@ type AnalyzeType = "token" | "wallet";
 interface AnalyzeRequest {
   address: string;
   type: AnalyzeType;
+  chain?: ChainId;
 }
 
 function toTransferEvents(
@@ -66,10 +68,11 @@ function delay(milliseconds: number): Promise<void> {
 
 async function getTransfersWithRetry(
   walletAddress: string,
+  chain: ChainId,
 ): Promise<EtherscanTokenTransfer[]> {
   for (let attempt = 0; ; attempt += 1) {
     try {
-      return await getTokenTransfers(walletAddress);
+      return await getTokenTransfers(walletAddress, chain);
     } catch (error) {
       const retryable =
         error instanceof ApiError &&
@@ -80,18 +83,18 @@ async function getTransfersWithRetry(
   }
 }
 
-async function analyzeWallet(walletAddress: string) {
-  const swaps = await getWalletSwaps(walletAddress, WALLET_SWAP_DAYS);
+async function analyzeWallet(walletAddress: string, chain: ChainId) {
+  const swaps = await getWalletSwaps(walletAddress, WALLET_SWAP_DAYS, chain);
   const usedFallback = swaps.length === 0;
   const history = usedFallback
     ? toTransferEvents(
         walletAddress,
-        await getTransfersWithRetry(walletAddress),
+        await getTransfersWithRetry(walletAddress, chain),
       )
     : swaps;
   const historySource = usedFallback
-    ? "Fallback: Etherscan ERC-20 transfers (direction-based estimates; not verified swaps). No Bitquery DEX swaps were returned for the last 30 days."
-    : `Bitquery DEX swaps from the last ${WALLET_SWAP_DAYS} days. Only indexed and matched swaps are included.`;
+    ? `Fallback: Etherscan ERC-20 transfers on ${chain} (direction-based estimates; not verified swaps). No Bitquery DEX swaps were returned for the last ${WALLET_SWAP_DAYS} days.`
+    : `Bitquery DEX swaps on ${chain} from the last ${WALLET_SWAP_DAYS} days. Only indexed and matched swaps are included.`;
 
   return {
     walletAddress,
@@ -102,14 +105,14 @@ async function analyzeWallet(walletAddress: string) {
   };
 }
 
-async function analyzeToken(tokenAddress: string) {
+async function analyzeToken(tokenAddress: string, chain: ChainId) {
   const buyers = (
-    await getRecentBuyers(tokenAddress, RECENT_BUYER_HOURS)
+    await getRecentBuyers(tokenAddress, RECENT_BUYER_HOURS, chain)
   ).slice(0, MAX_BUYERS);
   const results = [];
 
   for (const walletAddress of buyers) {
-    results.push(await analyzeWallet(walletAddress));
+    results.push(await analyzeWallet(walletAddress, chain));
   }
 
   return {
@@ -135,10 +138,15 @@ function errorResponse(error: unknown): Response {
     }
     if (
       error.code === "provider" &&
-      /API_KEY is not configured/.test(error.message)
+      /(API_KEY|UPSTASH_REDIS_REST_.*) (is not configured|are not configured)/.test(
+        error.message,
+      )
     ) {
       return Response.json(
-        { error: "Server data provider credentials are not configured." },
+        {
+          error:
+            "Server data provider or cache credentials are not configured.",
+        },
         { status: 500 },
       );
     }
@@ -189,23 +197,36 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  const chain =
+    (body as Partial<AnalyzeRequest>).chain === undefined
+      ? DEFAULT_CHAIN
+      : parseChain((body as Partial<AnalyzeRequest>).chain);
+  if (!chain) {
+    return Response.json(
+      {
+        error: "Invalid chain. Expected ethereum, base, arbitrum, or bsc.",
+      },
+      { status: 400 },
+    );
+  }
+
   const normalizedAddress = address.toLowerCase();
   try {
     if (type === "token") {
       const result = await withCache(
-        `analyze:token:${normalizedAddress}`,
-        () => analyzeToken(normalizedAddress),
+        `analyze:token:${chain}:${normalizedAddress}`,
+        () => analyzeToken(normalizedAddress, chain),
         RESPONSE_CACHE_TTL_MS,
       );
-      return Response.json({ type, ...result });
+      return Response.json({ type, chain, ...result });
     }
 
     const result = await withCache(
-      `analyze:wallet:${normalizedAddress}`,
-      () => analyzeWallet(normalizedAddress),
+      `analyze:wallet:${chain}:${normalizedAddress}`,
+      () => analyzeWallet(normalizedAddress, chain),
       RESPONSE_CACHE_TTL_MS,
     );
-    return Response.json({ type, ...result });
+    return Response.json({ type, chain, ...result });
   } catch (error) {
     return errorResponse(error);
   }

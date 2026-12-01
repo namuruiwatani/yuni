@@ -14,6 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
 import type { WalletFlag, TokenTradeEvent } from "@/types";
 
 type AnalyzeType = "token" | "wallet";
@@ -29,12 +30,13 @@ type WalletResult = {
 
 type TokenResponse = {
   type: "token";
+  chain: ChainId;
   tokenAddress: string;
   hours: number;
   buyers: WalletResult[];
 };
 
-type WalletResponse = WalletResult & { type: "wallet" };
+type WalletResponse = WalletResult & { type: "wallet"; chain: ChainId };
 type AnalyzeResponse = TokenResponse | WalletResponse;
 
 const flagStyles: Record<WalletFlag, string> = {
@@ -465,6 +467,7 @@ function latestActivity(history: TokenTradeEvent[]) {
 
 export function Dashboard() {
   const [mode, setMode] = useState<AnalyzeType>("token");
+  const [chain, setChain] = useState<ChainId>(DEFAULT_CHAIN);
   const [address, setAddress] = useState("");
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
   const [error, setError] = useState("");
@@ -479,7 +482,7 @@ export function Dashboard() {
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address: address.trim(), type: mode }),
+        body: JSON.stringify({ address: address.trim(), type: mode, chain }),
       });
       const payload = await response.json();
       if (!response.ok)
@@ -514,7 +517,7 @@ export function Dashboard() {
           </a>
           <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground">
             <span className="size-1.5 rounded-full bg-emerald-400" />
-            Ethereum mainnet
+            {SUPPORTED_CHAINS[chain].label}
           </div>
         </header>
 
@@ -535,23 +538,39 @@ export function Dashboard() {
         </section>
 
         <section className="mx-auto max-w-3xl rounded-xl border border-border bg-card p-4 shadow-2xl shadow-black/10 sm:p-5">
-          <div
-            className="mb-4 flex w-fit rounded-lg border border-border bg-background p-1"
-            role="tablist"
-            aria-label="Analysis type"
-          >
-            {(["token", "wallet"] as const).map((item) => (
-              <button
-                key={item}
-                type="button"
-                role="tab"
-                aria-selected={mode === item}
-                onClick={() => setMode(item)}
-                className={`rounded-md px-4 py-2 text-xs font-medium capitalize transition-colors ${mode === item ? "bg-accent text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div
+              className="flex w-fit rounded-lg border border-border bg-background p-1"
+              role="tablist"
+              aria-label="Analysis type"
+            >
+              {(["token", "wallet"] as const).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === item}
+                  onClick={() => setMode(item)}
+                  className={`rounded-md px-4 py-2 text-xs font-medium capitalize transition-colors ${mode === item ? "bg-accent text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              Network
+              <select
+                value={chain}
+                onChange={(event) => setChain(event.target.value as ChainId)}
+                className="h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:ring-2 focus:ring-ring"
               >
-                {item}
-              </button>
-            ))}
+                {Object.entries(SUPPORTED_CHAINS).map(([id, config]) => (
+                  <option key={id} value={id}>
+                    {config.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
             <label htmlFor="address" className="sr-only">
@@ -581,8 +600,9 @@ export function Dashboard() {
             </Button>
           </form>
           <p className="mt-3 text-[11px] text-muted-foreground">
-            Paste an Ethereum {mode === "token" ? "token contract" : "wallet"}{" "}
-            address. Analysis may take a few seconds.
+            Paste a {SUPPORTED_CHAINS[chain].label}{" "}
+            {mode === "token" ? "token contract" : "wallet"} address. Analysis
+            may take a few seconds.
           </p>
         </section>
 
