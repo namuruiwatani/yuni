@@ -35,6 +35,22 @@ describe("POST /api/analyze validation", () => {
     });
   });
 
+  it("returns 400 for an unsupported chain", async () => {
+    const response = await POST(
+      post(
+        JSON.stringify({
+          address: "0x1111111111111111111111111111111111111111",
+          type: "wallet",
+          chain: "polygon",
+        }),
+      ),
+    );
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({
+      error: expect.stringContaining("Invalid chain"),
+    });
+  });
+
   it("returns 400 for malformed JSON rather than 500", async () => {
     const response = await POST(post("{"));
     expect(response.status).toBe(400);

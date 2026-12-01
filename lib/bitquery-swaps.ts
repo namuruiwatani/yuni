@@ -1,4 +1,5 @@
 import { withCache } from "@/lib/cache";
+import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
 import { ApiError, fetchJson } from "@/lib/api/http";
 import type { BitqueryResponse, BitquerySwapTrade } from "@/types/api";
 import type { EvmAddress, WalletSwapEvent } from "@/types";
@@ -25,6 +26,13 @@ export const WALLET_SWAPS_QUERY = `query WalletDexSwaps($wallet: String!, $since
     }
   }
 }`;
+
+export function walletSwapsQueryForChain(chain: ChainId): string {
+  return WALLET_SWAPS_QUERY.replace(
+    "EVM(network: eth)",
+    `EVM(network: ${SUPPORTED_CHAINS[chain].bitqueryNetwork})`,
+  );
+}
 
 function parseTrades(payload: BitqueryResponse): BitquerySwapTrade[] {
   if (payload.errors?.length) {
@@ -89,7 +97,7 @@ export function parseWalletSwaps(
   });
 }
 
-async function queryWalletSwaps(wallet: string, since: string) {
+async function queryWalletSwaps(wallet: string, since: string, chain: ChainId) {
   const key = process.env.BITQUERY_API_KEY;
   if (!key)
     throw new ApiError("BITQUERY_API_KEY is not configured", "provider");
@@ -101,7 +109,7 @@ async function queryWalletSwaps(wallet: string, since: string) {
       Authorization: `Bearer ${key}`,
     },
     body: JSON.stringify({
-      query: WALLET_SWAPS_QUERY,
+      query: walletSwapsQueryForChain(chain),
       variables: { wallet, since },
     }),
   });
@@ -110,13 +118,14 @@ async function queryWalletSwaps(wallet: string, since: string) {
 export function getWalletSwaps(
   walletAddress: string,
   days: number,
+  chain: ChainId = DEFAULT_CHAIN,
 ): Promise<WalletSwapEvent[]> {
   if (!Number.isFinite(days) || days <= 0) {
     throw new RangeError("days must be a positive number");
   }
   const wallet = walletAddress.toLowerCase();
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
-  return withCache(`bitquery:swaps:${wallet}:${days}`, async () =>
-    parseWalletSwaps(await queryWalletSwaps(wallet, since), wallet),
+  return withCache(`bitquery:swaps:${chain}:${wallet}:${days}`, async () =>
+    parseWalletSwaps(await queryWalletSwaps(wallet, since, chain), wallet),
   );
 }

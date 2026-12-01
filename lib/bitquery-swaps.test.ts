@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseWalletSwaps, WALLET_SWAPS_QUERY } from "@/lib/bitquery-swaps";
+import {
+  parseWalletSwaps,
+  walletSwapsQueryForChain,
+  WALLET_SWAPS_QUERY,
+} from "@/lib/bitquery-swaps";
 import type { BitqueryResponse } from "@/types/api";
 
 const wallet = "0x1111111111111111111111111111111111111111";
@@ -82,5 +86,16 @@ describe("parseWalletSwaps", () => {
     );
     expect(WALLET_SWAPS_QUERY).toContain("orderBy: { descending: Block_Time }");
     expect(WALLET_SWAPS_QUERY).toContain("Dex { ProtocolName ProtocolFamily }");
+  });
+
+  it.each([
+    ["ethereum", "eth"],
+    ["base", "base"],
+    ["arbitrum", "arbitrum"],
+    ["bsc", "bsc"],
+  ] as const)("uses the Bitquery network for %s", (chain, network) => {
+    expect(walletSwapsQueryForChain(chain)).toContain(
+      `EVM(network: ${network})`,
+    );
   });
 });
