@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   CartesianGrid,
   ResponsiveContainer,
@@ -13,6 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { WatchlistAddButton } from "@/components/watchlist-add-button";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
 import type {
   CompletedWalletTrade,
@@ -112,6 +114,13 @@ function walletMetrics(buyer: WalletResult) {
       pricedTrades.length
     : null;
   return { holding, pnl };
+}
+
+function tokenRiskSummary(buyers: WalletResult[]): WalletFlag {
+  if (buyers.some((buyer) => buyer.flag === "red")) return "red";
+  if (buyers.some((buyer) => buyer.flag === "yellow")) return "yellow";
+  if (buyers.some((buyer) => buyer.flag === "green")) return "green";
+  return "unknown";
 }
 
 function CopyButton({ value }: { value: string }) {
@@ -342,10 +351,20 @@ function TokenResults({ data }: { data: TokenResponse }) {
 
   if (data.buyers.length === 0) {
     return (
-      <EmptyState
-        title="No recent buyers found"
-        detail={`No wallets bought this token in the last ${data.hours} hours.`}
-      />
+      <div>
+        <EmptyState
+          title="No recent buyers found"
+          detail={`No wallets bought this token in the last ${data.hours} hours.`}
+        />
+        <div className="mt-4 flex justify-center">
+          <WatchlistAddButton
+            type="token"
+            address={data.tokenAddress}
+            chain={data.chain}
+            flag="unknown"
+          />
+        </div>
+      </div>
     );
   }
 
@@ -380,7 +399,13 @@ function TokenResults({ data }: { data: TokenResponse }) {
             {redOnly ? ` · ${buyers.length} red` : ""}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <WatchlistAddButton
+            type="token"
+            address={data.tokenAddress}
+            chain={data.chain}
+            flag={tokenRiskSummary(data.buyers)}
+          />
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <input
               type="checkbox"
@@ -680,9 +705,17 @@ function WalletResults({ data }: { data: WalletResponse }) {
               )}
             </div>
           </div>
-          <p className="max-w-lg text-sm leading-relaxed text-foreground/85">
-            {data.reason}
-          </p>
+          <div className="flex flex-col items-start gap-3 sm:items-end">
+            <p className="max-w-lg text-sm leading-relaxed text-foreground/85">
+              {data.reason}
+            </p>
+            <WatchlistAddButton
+              type="wallet"
+              address={data.walletAddress}
+              chain={data.chain}
+              flag={data.flag}
+            />
+          </div>
         </div>
         <p className="mt-5 border-t border-border pt-4 text-[11px] leading-relaxed text-muted-foreground">
           {data.historySource}
@@ -847,7 +880,7 @@ export function Dashboard() {
     <main className="min-h-screen px-4 pb-16 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <header className="flex h-16 items-center justify-between border-b border-border/80">
-          <a
+          <Link
             href="#top"
             className="flex items-center gap-2.5"
             aria-label="YUNI home"
@@ -856,10 +889,18 @@ export function Dashboard() {
               Y
             </span>
             <span className="text-sm font-semibold tracking-wide">YUNI</span>
-          </a>
-          <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-emerald-400" />
-            {SUPPORTED_CHAINS[chain].label}
+          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/watchlist"
+              className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Watchlist
+            </Link>
+            <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-emerald-400" />
+              {SUPPORTED_CHAINS[chain].label}
+            </div>
           </div>
         </header>
 
