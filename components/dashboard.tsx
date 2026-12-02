@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   CartesianGrid,
@@ -23,6 +23,11 @@ import type {
 } from "@/types";
 
 type AnalyzeType = "token" | "wallet";
+export type DashboardInitialRequest = {
+  address: string;
+  type: AnalyzeType;
+  chain: ChainId;
+};
 
 type WalletResult = {
   walletAddress: string;
@@ -121,6 +126,98 @@ function tokenRiskSummary(buyers: WalletResult[]): WalletFlag {
   if (buyers.some((buyer) => buyer.flag === "yellow")) return "yellow";
   if (buyers.some((buyer) => buyer.flag === "green")) return "green";
   return "unknown";
+}
+
+function resultAddress(result: AnalyzeResponse) {
+  return result.type === "token" ? result.tokenAddress : result.walletAddress;
+}
+
+function csvEscape(value: string) {
+  return `"${value.replaceAll('"', '""')}"`;
+}
+
+function ResultActions({ result }: { result: AnalyzeResponse }) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
+    "idle",
+  );
+  const address = resultAddress(result);
+
+  function download(filename: string, content: string, type: string) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportCsv() {
+    const wallets = result.type === "token" ? result.buyers : [result];
+    const rows = [
+      ["address", "flag", "reason", "holding", "pnl", "txCount"],
+      ...wallets.map((wallet) => {
+        const metrics = walletMetrics(wallet);
+        return [
+          wallet.walletAddress,
+          wallet.flag,
+          wallet.reason,
+          metrics.holding === null ? "" : formatHoldDuration(metrics.holding),
+          metrics.pnl === null ? "" : formatPnlPercent(metrics.pnl),
+          String(wallet.completedTrades90d),
+        ];
+      }),
+    ];
+    const csv = `\uFEFF${rows.map((row) => row.map(csvEscape).join(",")).join("\r\n")}`;
+    download(
+      `${result.type}-${result.chain}-${address}.csv`,
+      csv,
+      "text/csv;charset=utf-8",
+    );
+  }
+
+  function exportJson() {
+    download(
+      `${result.type}-${result.chain}-${address}.json`,
+      JSON.stringify(result, null, 2),
+      "application/json;charset=utf-8",
+    );
+  }
+
+  async function copyLink() {
+    const shareUrl = new URL("/analyze", window.location.origin);
+    shareUrl.searchParams.set("address", address);
+    shareUrl.searchParams.set("type", result.type);
+    shareUrl.searchParams.set("chain", result.chain);
+    try {
+      await navigator.clipboard.writeText(shareUrl.toString());
+      setCopyState("copied");
+    } catch {
+      setCopyState("error");
+    }
+    window.setTimeout(() => setCopyState("idle"), 2200);
+  }
+
+  return (
+    <div className="mt-8 flex flex-wrap items-center justify-end gap-2">
+      <Button type="button" variant="outline" size="sm" onClick={exportCsv}>
+        Export CSV
+      </Button>
+      <Button type="button" variant="outline" size="sm" onClick={exportJson}>
+        Export JSON
+      </Button>
+      <Button type="button" size="sm" onClick={() => void copyLink()}>
+        {copyState === "copied" ? "Link copied" : "Copy link"}
+      </Button>
+      {copyState === "error" && (
+        <span role="status" className="w-full text-right text-xs text-rose-300">
+          Could not copy the link. Check clipboard permissions.
+        </span>
+      )}
+    </div>
+  );
 }
 
 function CopyButton({ value }: { value: string }) {
@@ -840,16 +937,23 @@ function latestActivity(history: TokenTradeEvent[]) {
   );
 }
 
-export function Dashboard() {
+export function Dashboard({
+  initialRequest,
+}: {
+  initialRequest?: DashboardInitialRequest;
+} = {}) {
   const [mode, setMode] = useState<AnalyzeType>("token");
   const [chain, setChain] = useState<ChainId>(DEFAULT_CHAIN);
   const [address, setAddress] = useState("");
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const autoStarted = useRef(false);
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const runAnalysis = useCallback(async (request: DashboardInitialRequest) => {
+    setMode(request.type);
+    setChain(request.chain);
+    setAddress(request.address);
     setLoading(true);
     setError("");
     setResult(null);
@@ -857,7 +961,7 @@ export function Dashboard() {
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address: address.trim(), type: mode, chain }),
+        body: JSON.stringify(request),
       });
       const payload = await response.json();
       if (!response.ok)
@@ -874,6 +978,17 @@ export function Dashboard() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    if (!initialRequest || autoStarted.current) return;
+    autoStarted.current = true;
+    void runAnalysis(initialRequest);
+  }, [initialRequest, runAnalysis]);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await runAnalysis({ address: address.trim(), type: mode, chain });
   }
 
   return (
@@ -1008,6 +1123,7 @@ export function Dashboard() {
             </div>
           </div>
         )}
+        {!loading && result && <ResultActions result={result} />}
         {!loading && result?.type === "token" && <TokenResults data={result} />}
         {!loading && result?.type === "wallet" && (
           <WalletResults data={result} />
