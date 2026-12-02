@@ -94,6 +94,10 @@ flowchart LR
 
 The API validates the wallet/token address, request type, and optional chain before making provider calls. Omitting `chain` selects `ethereum`. `lib/chains.ts` is the source of truth for Bitquery network names and Etherscan V2 chain IDs. Token analysis discovers buyers from Bitquery over the previous 24 hours, then checks up to 20 wallets. Wallet history queries Bitquery for the previous 90 days so YUNI can score closed trades and count recent experience. Swap results include token amounts, `PriceInUSD`, quote-asset details, and are returned with per-match P&L, activity count, and a history source label. If Bitquery returns no swaps, the API obtains ERC-20 transfers from Etherscan and uses transfer direction as a clearly labeled fallback; that fallback may not have enough price data to calculate P&L. Provider errors do not silently trigger fallback. Etherscan rate-limit errors are retried up to two times. Provider calls have a 10-second timeout. Redis stores cached values with expiry and is shared across application instances.
 
+## Watchlist
+
+The `/watchlist` page stores saved wallet and token entries in browser `localStorage`; each entry includes its type, address, chain, date added, last known flag, and last-check time. Opening the page checks saved entries through `POST /api/analyze`. **Refresh all** does the same on demand, in sequential batches with no more than 10 addresses checked concurrently. Entries show a `Changed` badge when the newly returned status differs from the stored flag. For token entries, the displayed status summarizes recent buyer flags using a conservative order: red, then yellow, green, then unrated. The watchlist is local to the current browser and does not sync across devices or browsers.
+
 ## Run locally
 
 **Requirements:** Node.js 20.9 or newer and npm.
@@ -149,6 +153,7 @@ npm run build
 - Etherscan transfer fallback is not equivalent to verified trading activity: a transfer may be an airdrop, bridge movement, or wallet transfer rather than a buy or sale.
 - Data comes from public third-party APIs and may be delayed, incomplete, rate-limited, or temporarily unavailable. A provider error is reported rather than silently switching data sources.
 - Cached analysis and provider responses expire from shared Upstash Redis after 5 minutes; set both Upstash credentials in the server environment.
+- The watchlist is stored in browser `localStorage`; clearing site data removes it, and entries are not shared between browsers or devices.
 
 ## Roadmap
 
