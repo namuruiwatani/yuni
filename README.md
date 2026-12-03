@@ -96,6 +96,12 @@ The API validates the wallet/token address, request type, optional chain, discov
 
 `POST /api/analyze` includes `X-Cache: HIT`, `MISS`, or `STALE` on successful responses. A fresh response is served as `HIT`; a cache miss runs analysis and stores the result; an expired response within the additional five-minute stale grace period is returned immediately as `STALE` while Next.js `after()` refreshes it. Stale data is not served after that grace period.
 
+## Observability
+
+`GET /api/health` checks Bitquery and Etherscan concurrently and returns `{"status":"ok"|"degraded","providers":{"bitquery":"up"|"down","etherscan":"up"|"down"}}`. It runs a minimal Bitquery GraphQL `__typename` query and an Etherscan balance lookup for the zero address; each probe has a 3-second timeout. The endpoint uses `Cache-Control: no-store` and does not require Redis. Missing provider credentials or a timeout marks that provider `down`; it does not make the health route throw.
+
+API routes and provider clients emit Pino structured JSON logs to stdout. Events include `endpoint`, `address`, `chain`, `duration_ms`, and `cache_status`; failures include a sanitized `error` object. `/api/analyze` uses `HIT`, `MISS`, `STALE`, or `BYPASS`; provider-client logs also use `COALESCED` for a request sharing an in-flight cache fill and `ERROR` when Redis could not be queried. Set optional `LOG_LEVEL` to a Pino level such as `info`, `warn`, or `error` to control verbosity.
+
 ## Export and sharing
 
 Analysis results can be downloaded as CSV or JSON. CSV contains `address`, `flag`, `reason`, average completed-trade `holding`, average available `pnl`, and completed `txCount`; token analyses produce one row per currently loaded buyer, while wallet analyses produce one row. JSON exports the current result, including any buyer pages loaded in the dashboard. **Copy link** creates an `/analyze` URL with `address`, `type`, and `chain` parameters, plus the selected token `window`. Opening that URL starts the analysis automatically. The route generates Open Graph and Twitter metadata; its description includes the red/yellow/green wallet counts so supported link previews can show a useful summary.
