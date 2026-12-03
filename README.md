@@ -2,6 +2,12 @@
 
 YUNI is an on-chain analytics dashboard for reviewing recent token buyers and wallet trading behavior. It helps users quickly identify wallets with short holding periods by pairing verified, indexed DEX swap events for the same token, while clearly labeling an ERC-20 transfer fallback when no DEX swaps are returned; its flags are explainable heuristics, not proof of intent or a prediction of future performance.
 
+## Documentation
+
+- [Architecture](docs/architecture.md): data flow, providers, caching, retries, and limits.
+- [Heuristic rules](docs/HEURISTICS.md): scoring thresholds, examples, false positives, and test coverage.
+- [Contributing](CONTRIBUTING.md): local setup, checks, adding networks, and adding data sources.
+
 ## Screenshots
 
 The images below are placeholders. Replace them with screenshots captured from the running app.
@@ -176,6 +182,8 @@ The repeatable route benchmark invokes the actual `POST /api/analyze` handler wi
 
 ## Roadmap
 
-1. Add provider-level pagination for buyer discovery beyond the current capped Bitquery result.
-2. Add cache invalidation controls and provider-coverage metrics.
-3. Evaluate the heuristic against labeled wallet histories and add portfolio-level activity summaries.
+The following items remain open. Existing related features are noted to distinguish partial progress from completion.
+
+1. **Planned — not complete:** Add provider-level pagination for buyer discovery beyond the current capped Bitquery result. The UI/API cursor currently paginates the locally fetched and deduplicated buyer set; it does not request additional Bitquery pages beyond the 500-row query cap.
+2. **Planned — partially covered:** Add cache invalidation controls and provider-coverage metrics. The application already has TTL/SWR caching, `X-Cache` statuses, Pino logs, and `/api/health`; it does not yet provide manual cache invalidation or per-chain/protocol coverage metrics.
+3. **Planned — not complete:** Evaluate the heuristic against labeled wallet histories and add portfolio-level activity summaries. Current tests use deterministic synthetic events only; there is no labeled real-world evaluation or portfolio-level summary.
