@@ -79,10 +79,10 @@ query WalletDexSwaps($wallet: String!, $since: DateTime!) {
 ```mermaid
 flowchart LR
     U[User] --> UI[Next.js dashboard]
-    UI --> API[POST /api/analyze\nvalidate + selected chain]
+    UI --> API[POST /api/analyze\nvalidate chain, window + cursor]
     API <--> RC[(Upstash Redis\nshared 5m cache)]
-    API -->|token: recent buyers, last 24h| BQ[Bitquery discovery]
-    BQ -->|up to 20 wallets| SW[Bitquery DEXTrades\nlast 90 days per wallet]
+    API -->|token: buyers in selected 1h/6h/24h/7d window| BQ[Bitquery discovery]
+    BQ -->|cached candidate list; 20 per cursor page, 60 max| SW[Bitquery DEXTrades\nlast 90 days per wallet]
     API -->|wallet: last 90 days| SW
     SW -->|one sell leg + one buy leg per token swap| N[Normalize swap events]
     SW -->|no events returned| ES[Etherscan tokentx fallback]
@@ -92,11 +92,11 @@ flowchart LR
     R --> UI
 ```
 
-The API validates the wallet/token address, request type, and optional chain before making provider calls. Omitting `chain` selects `ethereum`. `lib/chains.ts` is the source of truth for Bitquery network names and Etherscan V2 chain IDs. Token analysis discovers buyers from Bitquery over the previous 24 hours, then checks up to 20 wallets. Wallet history queries Bitquery for the previous 90 days so YUNI can score closed trades and count recent experience. Swap results include token amounts, `PriceInUSD`, quote-asset details, and are returned with per-match P&L, activity count, and a history source label. If Bitquery returns no swaps, the API obtains ERC-20 transfers from Etherscan and uses transfer direction as a clearly labeled fallback; that fallback may not have enough price data to calculate P&L. Provider errors do not silently trigger fallback. Etherscan rate-limit errors are retried up to two times. Provider calls have a 10-second timeout. Redis stores cached values with expiry and is shared across application instances.
+The API validates the wallet/token address, request type, optional chain, discovery window, and cursor before making provider calls. Omitting `chain` selects `ethereum`; token analysis defaults to the `24h` window. Available windows are `1h` (1 hour), `6h` (6 hours), `24h` (24 hours), and `7d` (168 hours). The selected duration is converted to an ISO-8601 `$since` boundary for Bitquery's `Block.Time` filter. Bitquery's deduplicated buyer list is cached by chain, token, and window; the API returns pages of up to 20 wallets using numeric offset cursors (`20`, then `40`). Each page analyzes only those wallets. A hard cap of 60 wallets per token analysis prevents further page requests, and the UI warns when that cap is reached. Analysis response cache keys also include window and cursor so pages and time ranges cannot collide. Wallet history queries Bitquery for the previous 90 days so YUNI can score closed trades and count recent experience. Swap results include token amounts, `PriceInUSD`, quote-asset details, and are returned with per-match P&L, activity count, and a history source label. If Bitquery returns no swaps, the API obtains ERC-20 transfers from Etherscan and uses transfer direction as a clearly labeled fallback; that fallback may not have enough price data to calculate P&L. Provider errors do not silently trigger fallback. Etherscan rate-limit errors are retried up to two times. Provider calls have a 10-second timeout. Redis stores cached values with expiry and is shared across application instances.
 
 ## Export and sharing
 
-Analysis results can be downloaded as CSV or JSON. CSV contains `address`, `flag`, `reason`, average completed-trade `holding`, average available `pnl`, and completed `txCount`; token analyses produce one row per buyer, while wallet analyses produce one row. JSON exports the complete API response. **Copy link** creates an `/analyze` URL with `address`, `type`, and `chain` query parameters. Opening that URL starts the analysis automatically. The route generates Open Graph and Twitter metadata; its description includes the red/yellow/green wallet counts so supported link previews can show a useful summary.
+Analysis results can be downloaded as CSV or JSON. CSV contains `address`, `flag`, `reason`, average completed-trade `holding`, average available `pnl`, and completed `txCount`; token analyses produce one row per currently loaded buyer, while wallet analyses produce one row. JSON exports the current result, including any buyer pages loaded in the dashboard. **Copy link** creates an `/analyze` URL with `address`, `type`, and `chain` parameters, plus the selected token `window`. Opening that URL starts the analysis automatically. The route generates Open Graph and Twitter metadata; its description includes the red/yellow/green wallet counts so supported link previews can show a useful summary.
 
 ## Watchlist
 
@@ -151,6 +151,8 @@ npm run build
 ## Limitations
 
 - Wallet flags are heuristic signals, not investment advice, financial recommendations, or proof of a wallet's behavior.
+- Token buyer windows are limited to 1 hour, 6 hours, 24 hours, or 7 days. A single page contains up to 20 analyzed wallets, and no more than 60 wallets are analyzed for one token request sequence.
+- Buyer discovery currently reads at most 500 Bitquery DEX trade rows before deduplicating wallet addresses. If a window contains more activity than that result limit, discovery may be incomplete even when fewer than 60 unique wallets were returned; the reported count is the number found in the fetched result, not a guaranteed total.
 - DEX coverage and indexing vary by protocol and chain; supported chain choices are Ethereum, Base, Arbitrum, and BNB Smart Chain, and swaps may be missed, especially when wallet attribution differs from the transaction sender.
 - The wallet query is capped at 1,000 returned DEX trades and examines a 90-day lookback. A truncated or incomplete provider result can affect FIFO pairing, P&L, and the experience count.
 - Swaps involving native assets without a token contract are omitted from token-specific holding pairs. Some trades lack USD pricing or use different quote assets, so their P&L can be unavailable. Symbols and raw amounts are provider values and are not converted for decimals or USD value.
@@ -161,6 +163,6 @@ npm run build
 
 ## Roadmap
 
-1. Add wallet attribution strategies and pagination for broader DEX swap coverage.
+1. Add provider-level pagination for buyer discovery beyond the current capped Bitquery result.
 2. Add cache invalidation controls and provider-coverage metrics.
 3. Evaluate the heuristic against labeled wallet histories and add portfolio-level activity summaries.
