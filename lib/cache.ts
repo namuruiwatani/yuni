@@ -12,7 +12,6 @@ interface StaleCacheEntry<T> {
 }
 
 let client: Redis | undefined;
-const inFlight = new Map<string, Promise<unknown>>();
 const staleRefreshes = new Map<string, Promise<unknown>>();
 const queuedStaleRefreshes = new Set<string>();
 
@@ -149,18 +148,52 @@ export async function withCache<T>(
   loader: () => Promise<T>,
   ttlMs = DEFAULT_CACHE_TTL_MS,
 ): Promise<T> {
-  const pending = inFlight.get(key);
-  if (pending) return pending as Promise<T>;
+  const result = await withCacheResult(key, loader, ttlMs);
+  return result.value;
+}
 
-  const request = (async () => {
-    const cached = await getCache<T>(key);
-    if (cached !== null) return cached;
+export type CacheLookupStatus = "HIT" | "MISS" | "COALESCED";
+export type CacheOperationStatus = CacheLookupStatus | "ERROR";
 
+export interface CacheLookup<T> {
+  value: T;
+  status: CacheLookupStatus;
+}
+
+const observedInFlight = new Map<string, Promise<CacheLookup<unknown>>>();
+
+export async function withCacheResult<T>(
+  key: string,
+  loader: () => Promise<T>,
+  ttlMs = DEFAULT_CACHE_TTL_MS,
+  onStatus?: (status: CacheOperationStatus) => void,
+): Promise<CacheLookup<T>> {
+  const pending = observedInFlight.get(key);
+  if (pending) {
+    onStatus?.("COALESCED");
+    const result = await pending;
+    return { value: result.value as T, status: "COALESCED" };
+  }
+
+  const request = (async (): Promise<CacheLookup<T>> => {
+    let cached: T | null;
+    try {
+      cached = await getCache<T>(key);
+    } catch (error) {
+      onStatus?.("ERROR");
+      throw error;
+    }
+    if (cached !== null) {
+      onStatus?.("HIT");
+      return { value: cached, status: "HIT" };
+    }
+
+    onStatus?.("MISS");
     const value = await loader();
     await setCache(key, value, ttlMs);
-    return value;
-  })().finally(() => inFlight.delete(key));
+    return { value, status: "MISS" };
+  })().finally(() => observedInFlight.delete(key));
 
-  inFlight.set(key, request);
+  observedInFlight.set(key, request as Promise<CacheLookup<unknown>>);
   return request;
 }

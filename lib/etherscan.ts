@@ -1,4 +1,4 @@
-import { withCache } from "@/lib/cache";
+import { withObservedCache } from "@/lib/observability";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
 import { createConcurrencyLimiter } from "@/lib/concurrency";
 import { ApiError, fetchJson } from "@/lib/api/http";
@@ -59,11 +59,16 @@ export function getTokenTransfers(
   chain: ChainId = DEFAULT_CHAIN,
 ): Promise<EtherscanTokenTransfer[]> {
   const wallet = walletAddress.toLowerCase();
-  return withCache(`etherscan:tokentx:${chain}:${wallet}`, () =>
-    limitEtherscanRequest(() =>
-      request<EtherscanTokenTransfer>(wallet, "tokentx", chain),
-    ),
-  );
+  return withObservedCache({
+    cacheKey: `etherscan:tokentx:${chain}:${wallet}`,
+    endpoint: `${ENDPOINT}?module=account&action=tokentx`,
+    address: wallet,
+    chain,
+    loader: () =>
+      limitEtherscanRequest(() =>
+        request<EtherscanTokenTransfer>(wallet, "tokentx", chain),
+      ),
+  });
 }
 
 export function getTxList(
@@ -71,9 +76,14 @@ export function getTxList(
   chain: ChainId = DEFAULT_CHAIN,
 ): Promise<EtherscanTransaction[]> {
   const wallet = walletAddress.toLowerCase();
-  return withCache(`etherscan:txlist:${chain}:${wallet}`, () =>
-    limitEtherscanRequest(() =>
-      request<EtherscanTransaction>(wallet, "txlist", chain),
-    ),
-  );
+  return withObservedCache({
+    cacheKey: `etherscan:txlist:${chain}:${wallet}`,
+    endpoint: `${ENDPOINT}?module=account&action=txlist`,
+    address: wallet,
+    chain,
+    loader: () =>
+      limitEtherscanRequest(() =>
+        request<EtherscanTransaction>(wallet, "txlist", chain),
+      ),
+  });
 }

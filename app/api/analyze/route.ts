@@ -14,6 +14,7 @@ import {
 import { ApiError } from "@/lib/api/http";
 import { getTokenTransfers } from "@/lib/etherscan";
 import { scoreWallet } from "@/lib/heuristics";
+import { errorDetails, logger } from "@/lib/logger";
 import type { EtherscanTokenTransfer } from "@/types/api";
 import type { WalletSwapEvent } from "@/types";
 
@@ -182,7 +183,7 @@ function errorResponse(error: unknown): Response {
   );
 }
 
-export async function POST(request: Request): Promise<Response> {
+async function handleAnalyze(request: Request): Promise<Response> {
   let body: unknown;
   try {
     body = await request.json();
@@ -284,4 +285,60 @@ export async function POST(request: Request): Promise<Response> {
   } catch (error) {
     return errorResponse(error);
   }
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const startedAt = performance.now();
+  let address: string | null = null;
+  let chain: string = DEFAULT_CHAIN;
+
+  try {
+    const body = (await request.clone().json()) as Partial<AnalyzeRequest>;
+    if (
+      typeof body.address === "string" &&
+      ADDRESS_PATTERN.test(body.address)
+    ) {
+      address = body.address.toLowerCase();
+    }
+    if (typeof body.chain === "string") {
+      chain = parseChain(body.chain) ?? body.chain;
+    }
+  } catch {}
+
+  let response: Response;
+  let caughtError: unknown;
+  try {
+    response = await handleAnalyze(request);
+  } catch (error) {
+    caughtError = error;
+    response = errorResponse(error);
+  }
+
+  const cacheStatus = response.headers.get("X-Cache") ?? "BYPASS";
+  let error = caughtError ? errorDetails(caughtError) : undefined;
+  if (!error && response.status >= 400) {
+    error = { message: `Request failed with status ${response.status}` };
+    try {
+      const payload = (await response.clone().json()) as { error?: unknown };
+      if (typeof payload.error === "string") error.message = payload.error;
+    } catch {}
+  }
+
+  const fields = {
+    endpoint: "/api/analyze",
+    address,
+    chain,
+    duration_ms: Math.round(performance.now() - startedAt),
+    cache_status: cacheStatus,
+    ...(error ? { error } : {}),
+  };
+  if (response.status >= 500) {
+    logger.error(fields, "api_request_failed");
+  } else if (response.status >= 400) {
+    logger.warn(fields, "api_request_rejected");
+  } else {
+    logger.info(fields, "api_request_complete");
+  }
+
+  return response;
 }

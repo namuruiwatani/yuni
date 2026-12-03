@@ -1,4 +1,4 @@
-import { withCache } from "@/lib/cache";
+import { withObservedCache } from "@/lib/observability";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
 import {
   getDiscoverySince,
@@ -106,14 +106,19 @@ export function getRecentBuyers(
       ? new Date(Date.now() - hours * 3_600_000).toISOString()
       : getDiscoverySince(timeWindow);
   const token = tokenAddress.toLowerCase();
-  return withCache(`bitquery:buyers:${chain}:${token}:${windowKey}`, async () =>
-    parseRecentBuyers(
-      await query<BitqueryResponse>(forChain(BUYERS_QUERY, chain), {
-        token,
-        since,
-      }),
-    ),
-  );
+  return withObservedCache({
+    cacheKey: `bitquery:buyers:${chain}:${token}:${windowKey}`,
+    endpoint: `${ENDPOINT}#RecentTokenBuyers`,
+    address: token,
+    chain,
+    loader: async () =>
+      parseRecentBuyers(
+        await query<BitqueryResponse>(forChain(BUYERS_QUERY, chain), {
+          token,
+          since,
+        }),
+      ),
+  });
 }
 
 export function getWalletTokenHistory(
@@ -123,14 +128,19 @@ export function getWalletTokenHistory(
 ): Promise<WalletTokenHistory> {
   const wallet = walletAddress.toLowerCase();
   const token = tokenAddress.toLowerCase();
-  return withCache(`bitquery:history:${chain}:${wallet}:${token}`, async () =>
-    parseWalletHistory(
-      await query<BitqueryResponse>(forChain(HISTORY_QUERY, chain), {
+  return withObservedCache({
+    cacheKey: `bitquery:history:${chain}:${wallet}:${token}`,
+    endpoint: `${ENDPOINT}#WalletTokenHistory`,
+    address: wallet,
+    chain,
+    loader: async () =>
+      parseWalletHistory(
+        await query<BitqueryResponse>(forChain(HISTORY_QUERY, chain), {
+          wallet,
+          token,
+        }),
         wallet,
         token,
-      }),
-      wallet,
-      token,
-    ),
-  );
+      ),
+  });
 }

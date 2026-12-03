@@ -1,4 +1,4 @@
-import { withCache } from "@/lib/cache";
+import { withObservedCache } from "@/lib/observability";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
 import { ApiError, fetchJson } from "@/lib/api/http";
 import type { BitqueryResponse, BitquerySwapTrade } from "@/types/api";
@@ -132,7 +132,12 @@ export function getWalletSwaps(
   }
   const wallet = walletAddress.toLowerCase();
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
-  return withCache(`bitquery:swaps:${chain}:${wallet}:${days}`, async () =>
-    parseWalletSwaps(await queryWalletSwaps(wallet, since, chain), wallet),
-  );
+  return withObservedCache({
+    cacheKey: `bitquery:swaps:${chain}:${wallet}:${days}`,
+    endpoint: `${ENDPOINT}#WalletDexSwaps`,
+    address: wallet,
+    chain,
+    loader: async () =>
+      parseWalletSwaps(await queryWalletSwaps(wallet, since, chain), wallet),
+  });
 }
