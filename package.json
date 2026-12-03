@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "benchmark:analysis": "node scripts/benchmark-analyze.mjs",
     "test:watch": "vitest",
     "prepare": "husky"
   },
