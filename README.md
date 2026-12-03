@@ -25,7 +25,7 @@ Experience is the count of completed matches sold in the last 90 days. Fewer tha
 - **Charts:** Recharts
 - **DEX discovery and wallet swaps:** Bitquery GraphQL `EVM(network: eth) { DEXTrades }`
 - **Fallback history:** Etherscan V2 ERC-20 transfer endpoint (`tokentx`), used only when Bitquery returns no wallet swaps in the configured lookback
-- **Caching:** Upstash Redis via `@upstash/redis`, with a 5-minute TTL shared across application instances
+- **Caching:** Upstash Redis via `@upstash/redis`; API responses are fresh for 5 minutes, then may be served stale for up to 5 more minutes while Next.js revalidates in the background
 - **Supported chains:** Ethereum (`eth`, Etherscan chain ID 1), Base (`base`, 8453), Arbitrum (`arbitrum`, 42161), and BNB Smart Chain (`bsc`, 56)
 
 Wallet-swap query used by `lib/bitquery-swaps.ts` (shown for Ethereum; the client substitutes the allowlisted Bitquery network for the selected chain, and the API calculates `$since` from `days`):
@@ -92,7 +92,9 @@ flowchart LR
     R --> UI
 ```
 
-The API validates the wallet/token address, request type, optional chain, discovery window, and cursor before making provider calls. Omitting `chain` selects `ethereum`; token analysis defaults to the `24h` window. Available windows are `1h` (1 hour), `6h` (6 hours), `24h` (24 hours), and `7d` (168 hours). The selected duration is converted to an ISO-8601 `$since` boundary for Bitquery's `Block.Time` filter. Bitquery's deduplicated buyer list is cached by chain, token, and window; the API returns pages of up to 20 wallets using numeric offset cursors (`20`, then `40`). Each page analyzes only those wallets. A hard cap of 60 wallets per token analysis prevents further page requests, and the UI warns when that cap is reached. Analysis response cache keys also include window and cursor so pages and time ranges cannot collide. Wallet history queries Bitquery for the previous 90 days so YUNI can score closed trades and count recent experience. Swap results include token amounts, `PriceInUSD`, quote-asset details, and are returned with per-match P&L, activity count, and a history source label. If Bitquery returns no swaps, the API obtains ERC-20 transfers from Etherscan and uses transfer direction as a clearly labeled fallback; that fallback may not have enough price data to calculate P&L. Provider errors do not silently trigger fallback. Etherscan rate-limit errors are retried up to two times. Provider calls have a 10-second timeout. Redis stores cached values with expiry and is shared across application instances.
+The API validates the wallet/token address, request type, optional chain, discovery window, and cursor before making provider calls. Omitting `chain` selects `ethereum`; token analysis defaults to the `24h` window. Available windows are `1h` (1 hour), `6h` (6 hours), `24h` (24 hours), and `7d` (168 hours). The selected duration is converted to an ISO-8601 `$since` boundary for Bitquery's `Block.Time` filter. Bitquery's deduplicated buyer list is cached by chain, token, and window; the API returns pages of up to 20 wallets using numeric offset cursors (`20`, then `40`). Each page analyzes up to five wallets at a time, with a shared per-process FIFO limiter that never allows more than five simultaneous Etherscan requests. A hard cap of 60 wallets per token analysis prevents further page requests, and the UI warns when that cap is reached. Analysis response cache keys also include window and cursor so pages and time ranges cannot collide. Wallet history queries Bitquery for the previous 90 days so YUNI can score closed trades and count recent experience. Swap results include token amounts, `PriceInUSD`, quote-asset details, and are returned with per-match P&L, activity count, and a history source label. If Bitquery returns no swaps, the API obtains ERC-20 transfers from Etherscan and uses transfer direction as a clearly labeled fallback; that fallback may not have enough price data to calculate P&L. Provider errors do not silently trigger fallback. Etherscan rate-limit errors are retried up to two times. Provider calls have a 10-second timeout. Redis stores cached values with expiry and is shared across application instances.
+
+`POST /api/analyze` includes `X-Cache: HIT`, `MISS`, or `STALE` on successful responses. A fresh response is served as `HIT`; a cache miss runs analysis and stores the result; an expired response within the additional five-minute stale grace period is returned immediately as `STALE` while Next.js `after()` refreshes it. Stale data is not served after that grace period.
 
 ## Export and sharing
 
@@ -146,7 +148,12 @@ npm test
 npm run typecheck
 npm run lint
 npm run build
+npm run benchmark:analysis
 ```
+
+### Controlled analysis benchmark
+
+The repeatable route benchmark invokes the actual `POST /api/analyze` handler with 20 discovered wallets and simulated 25 ms Bitquery plus 25 ms Etherscan latency per wallet; it does not call live providers. On this Windows development machine, the original measurement fell from **1,212 ms before bounded concurrency** to **242 ms after**. Two repeat runs measured **252 ms** and **258 ms**, so observed post-change results range from 242–258 ms (about **4.7–5.0× faster**, or **78.7–80.0% lower** than baseline). This is an application-level comparison under the stated mock latency, not a production or live-network SLA; actual response time depends on provider latency, cache status, wallet swap coverage, and rate limits. Run `npm run benchmark:analysis` to repeat it.
 
 ## Limitations
 
@@ -158,7 +165,7 @@ npm run build
 - Swaps involving native assets without a token contract are omitted from token-specific holding pairs. Some trades lack USD pricing or use different quote assets, so their P&L can be unavailable. Symbols and raw amounts are provider values and are not converted for decimals or USD value.
 - Etherscan transfer fallback is not equivalent to verified trading activity: a transfer may be an airdrop, bridge movement, or wallet transfer rather than a buy or sale.
 - Data comes from public third-party APIs and may be delayed, incomplete, rate-limited, or temporarily unavailable. A provider error is reported rather than silently switching data sources.
-- Cached analysis and provider responses expire from shared Upstash Redis after 5 minutes; set both Upstash credentials in the server environment.
+- Fresh analysis responses expire after 5 minutes; an expired response may be served stale for up to 5 additional minutes while it revalidates. Set both Upstash credentials in the server environment. Provider-client entries continue to use their regular 5-minute TTL.
 - The watchlist is stored in browser `localStorage`; clearing site data removes it, and entries are not shared between browsers or devices.
 
 ## Roadmap
