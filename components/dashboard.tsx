@@ -16,6 +16,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WatchlistAddButton } from "@/components/watchlist-add-button";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
+import {
+  DEFAULT_TOKEN_ANALYSIS_WINDOW,
+  TOKEN_ANALYSIS_WINDOWS,
+  type TokenAnalysisWindow,
+} from "@/lib/discovery";
 import type {
   CompletedWalletTrade,
   WalletFlag,
@@ -27,6 +32,7 @@ export type DashboardInitialRequest = {
   address: string;
   type: AnalyzeType;
   chain: ChainId;
+  window?: TokenAnalysisWindow;
 };
 
 type WalletResult = {
@@ -45,8 +51,12 @@ type TokenResponse = {
   type: "token";
   chain: ChainId;
   tokenAddress: string;
+  window: TokenAnalysisWindow;
   hours: number;
   buyers: WalletResult[];
+  nextCursor: string | null;
+  totalBuyersFound: number;
+  limitReached: boolean;
 };
 
 type WalletResponse = WalletResult & { type: "wallet"; chain: ChainId };
@@ -191,6 +201,9 @@ function ResultActions({ result }: { result: AnalyzeResponse }) {
     shareUrl.searchParams.set("address", address);
     shareUrl.searchParams.set("type", result.type);
     shareUrl.searchParams.set("chain", result.chain);
+    if (result.type === "token") {
+      shareUrl.searchParams.set("window", result.window);
+    }
     try {
       await navigator.clipboard.writeText(shareUrl.toString());
       setCopyState("copied");
@@ -395,7 +408,62 @@ function LoadingState({ type }: { type: AnalyzeType }) {
   );
 }
 
-function TokenResults({ data }: { data: TokenResponse }) {
+function TokenPagination({
+  data,
+  loading,
+  error,
+  onLoadMore,
+}: {
+  data: TokenResponse;
+  loading: boolean;
+  error: string;
+  onLoadMore: () => void;
+}) {
+  return (
+    <div className="space-y-3 border-t border-border px-5 py-4">
+      {data.limitReached && (
+        <p
+          role="status"
+          className="rounded-lg border border-amber-300/20 bg-amber-300/5 px-3 py-2 text-xs leading-relaxed text-amber-100"
+        >
+          The 60-wallet analysis cap has been reached. Additional discovered
+          buyers, if any, were not analyzed.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="text-xs text-rose-300">
+          {error}
+        </p>
+      )}
+      {data.nextCursor && (
+        <div className="flex justify-center">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={loading}
+            onClick={onLoadMore}
+          >
+            {loading ? <SpinnerIcon /> : null}
+            {loading ? "Loading wallets" : "Load more wallets"}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TokenResults({
+  data,
+  loadingMore,
+  loadMoreError,
+  onLoadMore,
+}: {
+  data: TokenResponse;
+  loadingMore: boolean;
+  loadMoreError: string;
+  onLoadMore: () => void;
+}) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<"flag" | "holding" | "pnl">("flag");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
@@ -451,7 +519,7 @@ function TokenResults({ data }: { data: TokenResponse }) {
       <div>
         <EmptyState
           title="No recent buyers found"
-          detail={`No wallets bought this token in the last ${data.hours} hours.`}
+          detail={`No wallets bought this token in the last ${TOKEN_ANALYSIS_WINDOWS[data.window].label}.`}
         />
         <div className="mt-4 flex justify-center">
           <WatchlistAddButton
@@ -459,6 +527,14 @@ function TokenResults({ data }: { data: TokenResponse }) {
             address={data.tokenAddress}
             chain={data.chain}
             flag="unknown"
+          />
+        </div>
+        <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+          <TokenPagination
+            data={data}
+            loading={loadingMore}
+            error={loadMoreError}
+            onLoadMore={onLoadMore}
           />
         </div>
       </div>
@@ -482,6 +558,12 @@ function TokenResults({ data }: { data: TokenResponse }) {
         >
           Show all buyers
         </Button>
+        <TokenPagination
+          data={data}
+          loading={loadingMore}
+          error={loadMoreError}
+          onLoadMore={onLoadMore}
+        />
       </div>
     );
   }
@@ -492,7 +574,8 @@ function TokenResults({ data }: { data: TokenResponse }) {
         <div>
           <h2 className="text-sm font-semibold">Recent buyers</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Wallet behavior from up to 20 recent buyers
+            Showing {data.buyers.length} of {data.totalBuyersFound} discovered
+            buyers from the last {TOKEN_ANALYSIS_WINDOWS[data.window].label}
             {redOnly ? ` · ${buyers.length} red` : ""}
           </p>
         </div>
@@ -608,6 +691,12 @@ function TokenResults({ data }: { data: TokenResponse }) {
         DEX swaps are matched from Bitquery data. Wallets without returned swaps
         use an explicitly marked ERC-20 transfer fallback.
       </div>
+      <TokenPagination
+        data={data}
+        loading={loadingMore}
+        error={loadMoreError}
+        onLoadMore={onLoadMore}
+      />
     </section>
   );
 }
@@ -944,24 +1033,41 @@ export function Dashboard({
 } = {}) {
   const [mode, setMode] = useState<AnalyzeType>("token");
   const [chain, setChain] = useState<ChainId>(DEFAULT_CHAIN);
+  const [discoveryWindow, setDiscoveryWindow] = useState<TokenAnalysisWindow>(
+    DEFAULT_TOKEN_ANALYSIS_WINDOW,
+  );
   const [address, setAddress] = useState("");
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState("");
   const autoStarted = useRef(false);
 
   const runAnalysis = useCallback(async (request: DashboardInitialRequest) => {
+    const analysisRequest =
+      request.type === "token"
+        ? {
+            ...request,
+            window: request.window ?? DEFAULT_TOKEN_ANALYSIS_WINDOW,
+          }
+        : request;
     setMode(request.type);
     setChain(request.chain);
+    if (analysisRequest.type === "token")
+      setDiscoveryWindow(
+        analysisRequest.window ?? DEFAULT_TOKEN_ANALYSIS_WINDOW,
+      );
     setAddress(request.address);
     setLoading(true);
     setError("");
+    setLoadMoreError("");
     setResult(null);
     try {
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
+        body: JSON.stringify(analysisRequest),
       });
       const payload = await response.json();
       if (!response.ok)
@@ -988,7 +1094,67 @@ export function Dashboard({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await runAnalysis({ address: address.trim(), type: mode, chain });
+    await runAnalysis({
+      address: address.trim(),
+      type: mode,
+      chain,
+      ...(mode === "token" ? { window: discoveryWindow } : {}),
+    });
+  }
+
+  async function loadMoreWallets() {
+    if (result?.type !== "token" || !result.nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    setLoadMoreError("");
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          address: result.tokenAddress,
+          type: "token",
+          chain: result.chain,
+          window: result.window,
+          cursor: result.nextCursor,
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok)
+        throw new Error(payload.error || "Could not load more wallets.");
+      const page = payload as TokenResponse;
+      setResult((current) => {
+        if (
+          current?.type !== "token" ||
+          current.tokenAddress !== page.tokenAddress ||
+          current.window !== page.window
+        ) {
+          return current;
+        }
+        const knownAddresses = new Set(
+          current.buyers.map((buyer) => buyer.walletAddress.toLowerCase()),
+        );
+        return {
+          ...current,
+          buyers: [
+            ...current.buyers,
+            ...page.buyers.filter(
+              (buyer) => !knownAddresses.has(buyer.walletAddress.toLowerCase()),
+            ),
+          ],
+          nextCursor: page.nextCursor,
+          totalBuyersFound: page.totalBuyersFound,
+          limitReached: page.limitReached,
+        };
+      });
+    } catch (caught) {
+      setLoadMoreError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to load more wallets. Please try again.",
+      );
+    } finally {
+      setLoadingMore(false);
+    }
   }
 
   return (
@@ -1069,6 +1235,28 @@ export function Dashboard({
                 ))}
               </select>
             </label>
+            {mode === "token" && (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                Buyer window
+                <select
+                  value={discoveryWindow}
+                  onChange={(event) =>
+                    setDiscoveryWindow(
+                      event.target.value as TokenAnalysisWindow,
+                    )
+                  }
+                  className="h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:ring-2 focus:ring-ring"
+                >
+                  {Object.entries(TOKEN_ANALYSIS_WINDOWS).map(
+                    ([windowKey, config]) => (
+                      <option key={windowKey} value={windowKey}>
+                        {config.label}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+            )}
           </div>
           <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
             <label htmlFor="address" className="sr-only">
@@ -1124,7 +1312,14 @@ export function Dashboard({
           </div>
         )}
         {!loading && result && <ResultActions result={result} />}
-        {!loading && result?.type === "token" && <TokenResults data={result} />}
+        {!loading && result?.type === "token" && (
+          <TokenResults
+            data={result}
+            loadingMore={loadingMore}
+            loadMoreError={loadMoreError}
+            onLoadMore={() => void loadMoreWallets()}
+          />
+        )}
         {!loading && result?.type === "wallet" && (
           <WalletResults data={result} />
         )}

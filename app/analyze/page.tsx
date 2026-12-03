@@ -2,18 +2,25 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Dashboard } from "@/components/dashboard";
 import { DEFAULT_CHAIN, parseChain, type ChainId } from "@/lib/chains";
+import {
+  DEFAULT_TOKEN_ANALYSIS_WINDOW,
+  parseTokenAnalysisWindow,
+  type TokenAnalysisWindow,
+} from "@/lib/discovery";
 import type { WalletFlag } from "@/types";
 
 type SearchParams = {
   address?: string | string[];
   type?: string | string[];
   chain?: string | string[];
+  window?: string | string[];
 };
 
 type ValidRequest = {
   address: string;
   type: "token" | "wallet";
   chain: ChainId;
+  window?: TokenAnalysisWindow;
 };
 
 const ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/;
@@ -27,12 +34,25 @@ function getValidRequest(params: SearchParams): ValidRequest | null {
   const address = first(params.address);
   const type = first(params.type);
   const chainValue = first(params.chain);
+  const windowValue = first(params.window);
   if (!address || !ADDRESS_PATTERN.test(address)) return null;
   if (type !== "token" && type !== "wallet") return null;
   const chain =
     chainValue === undefined ? DEFAULT_CHAIN : parseChain(chainValue);
   if (!chain) return null;
-  return { address: address.toLowerCase(), type, chain };
+  const window =
+    type === "token"
+      ? windowValue === undefined
+        ? DEFAULT_TOKEN_ANALYSIS_WINDOW
+        : parseTokenAnalysisWindow(windowValue)
+      : undefined;
+  if (type === "token" && !window) return null;
+  return {
+    address: address.toLowerCase(),
+    type,
+    chain,
+    ...(window ? { window } : {}),
+  };
 }
 
 async function getShareDescription(request: ValidRequest) {
