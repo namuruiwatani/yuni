@@ -51,6 +51,38 @@ describe("POST /api/analyze validation", () => {
     });
   });
 
+  it("returns 400 for an unsupported token discovery window", async () => {
+    const response = await POST(
+      post(
+        JSON.stringify({
+          address: "0x1111111111111111111111111111111111111111",
+          type: "token",
+          window: "2h",
+        }),
+      ),
+    );
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({
+      error: expect.stringContaining("Invalid window"),
+    });
+  });
+
+  it("returns 400 for a cursor outside the supported page offsets", async () => {
+    const response = await POST(
+      post(
+        JSON.stringify({
+          address: "0x1111111111111111111111111111111111111111",
+          type: "token",
+          cursor: "60",
+        }),
+      ),
+    );
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({
+      error: expect.stringContaining("Invalid cursor"),
+    });
+  });
+
   it("returns 400 for malformed JSON rather than 500", async () => {
     const response = await POST(post("{"));
     expect(response.status).toBe(400);

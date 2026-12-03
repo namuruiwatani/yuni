@@ -1,5 +1,10 @@
 import { withCache } from "@/lib/cache";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
+import {
+  getDiscoverySince,
+  TOKEN_ANALYSIS_WINDOWS,
+  type TokenAnalysisWindow,
+} from "@/lib/discovery";
 import { ApiError, fetchJson } from "@/lib/api/http";
 import type {
   BitqueryResponse,
@@ -86,14 +91,22 @@ async function query<T>(
 
 export function getRecentBuyers(
   tokenAddress: string,
-  hours: number,
+  timeWindow: TokenAnalysisWindow | number,
   chain: ChainId = DEFAULT_CHAIN,
 ): Promise<RecentBuyer[]> {
+  const hours =
+    typeof timeWindow === "number"
+      ? timeWindow
+      : TOKEN_ANALYSIS_WINDOWS[timeWindow].hours;
   if (!Number.isFinite(hours) || hours <= 0)
     throw new RangeError("hours must be a positive number");
-  const since = new Date(Date.now() - hours * 3_600_000).toISOString();
+  const windowKey = typeof timeWindow === "number" ? `${hours}h` : timeWindow;
+  const since =
+    typeof timeWindow === "number"
+      ? new Date(Date.now() - hours * 3_600_000).toISOString()
+      : getDiscoverySince(timeWindow);
   const token = tokenAddress.toLowerCase();
-  return withCache(`bitquery:buyers:${chain}:${token}:${hours}`, async () =>
+  return withCache(`bitquery:buyers:${chain}:${token}:${windowKey}`, async () =>
     parseRecentBuyers(
       await query<BitqueryResponse>(forChain(BUYERS_QUERY, chain), {
         token,

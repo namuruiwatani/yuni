@@ -2,6 +2,13 @@ import { getRecentBuyers } from "@/lib/bitquery";
 import { getWalletSwaps } from "@/lib/bitquery-swaps";
 import { withCache } from "@/lib/cache";
 import { DEFAULT_CHAIN, parseChain, type ChainId } from "@/lib/chains";
+import { paginateBuyers, parseBuyerCursor } from "@/lib/buyer-pagination";
+import {
+  DEFAULT_TOKEN_ANALYSIS_WINDOW,
+  parseTokenAnalysisWindow,
+  TOKEN_ANALYSIS_WINDOWS,
+  type TokenAnalysisWindow,
+} from "@/lib/discovery";
 import { ApiError } from "@/lib/api/http";
 import { getTokenTransfers } from "@/lib/etherscan";
 import { scoreWallet } from "@/lib/heuristics";
@@ -12,8 +19,6 @@ export const runtime = "nodejs";
 
 const ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/;
 const TRANSACTION_PATTERN = /^0x[0-9a-fA-F]{64}$/;
-const MAX_BUYERS = 20;
-const RECENT_BUYER_HOURS = 24;
 const WALLET_SWAP_DAYS = 90;
 const RESPONSE_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -23,6 +28,8 @@ interface AnalyzeRequest {
   address: string;
   type: AnalyzeType;
   chain?: ChainId;
+  window?: TokenAnalysisWindow;
+  cursor?: string;
 }
 
 function toTransferEvents(
@@ -105,20 +112,30 @@ async function analyzeWallet(walletAddress: string, chain: ChainId) {
   };
 }
 
-async function analyzeToken(tokenAddress: string, chain: ChainId) {
-  const buyers = (
-    await getRecentBuyers(tokenAddress, RECENT_BUYER_HOURS, chain)
-  ).slice(0, MAX_BUYERS);
+async function analyzeToken(
+  tokenAddress: string,
+  chain: ChainId,
+  window: TokenAnalysisWindow,
+  offset: number,
+) {
+  const page = paginateBuyers(
+    await getRecentBuyers(tokenAddress, window, chain),
+    offset,
+  );
   const results = [];
 
-  for (const walletAddress of buyers) {
+  for (const walletAddress of page.buyers) {
     results.push(await analyzeWallet(walletAddress, chain));
   }
 
   return {
     tokenAddress,
-    hours: RECENT_BUYER_HOURS,
+    window,
+    hours: TOKEN_ANALYSIS_WINDOWS[window].hours,
     buyers: results,
+    nextCursor: page.cursor,
+    totalBuyersFound: page.totalBuyersFound,
+    limitReached: page.limitReached,
   };
 }
 
@@ -211,11 +228,35 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const normalizedAddress = address.toLowerCase();
+  let window: TokenAnalysisWindow = DEFAULT_TOKEN_ANALYSIS_WINDOW;
+  let offset = 0;
+  if (type === "token") {
+    const requestBody = body as Partial<AnalyzeRequest>;
+    if (requestBody.window !== undefined) {
+      const parsedWindow = parseTokenAnalysisWindow(requestBody.window);
+      if (!parsedWindow) {
+        return Response.json(
+          { error: "Invalid window. Expected 1h, 6h, 24h, or 7d." },
+          { status: 400 },
+        );
+      }
+      window = parsedWindow;
+    }
+    const parsedCursor = parseBuyerCursor(requestBody.cursor);
+    if (parsedCursor === null) {
+      return Response.json(
+        { error: "Invalid cursor. Load the next available wallet page." },
+        { status: 400 },
+      );
+    }
+    offset = parsedCursor;
+  }
+
   try {
     if (type === "token") {
       const result = await withCache(
-        `analyze:token:${chain}:${normalizedAddress}`,
-        () => analyzeToken(normalizedAddress, chain),
+        `analyze:token:${chain}:${normalizedAddress}:${window}:${offset}`,
+        () => analyzeToken(normalizedAddress, chain, window, offset),
         RESPONSE_CACHE_TTL_MS,
       );
       return Response.json({ type, chain, ...result });
