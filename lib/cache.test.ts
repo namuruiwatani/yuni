@@ -15,7 +15,7 @@ vi.mock("@upstash/redis", () => ({
   },
 }));
 
-import { withStaleCache } from "@/lib/cache";
+import { withCacheResult, withStaleCache } from "@/lib/cache";
 
 const wait = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -35,6 +35,31 @@ describe("withStaleCache", () => {
 
     expect(first).toEqual({ value: 1, status: "MISS" });
     expect(second).toEqual({ value: 1, status: "HIT" });
+    expect(calls).toBe(1);
+  });
+
+  it("reports strict-cache misses, hits, and coalesced requests", async () => {
+    let calls = 0;
+    let finish!: (value: string) => void;
+    const loader = () => {
+      calls += 1;
+      return new Promise<string>((resolve) => {
+        finish = resolve;
+      });
+    };
+    const firstRequest = withCacheResult("strict-cache-test", loader);
+    await wait(0);
+    const coalescedRequest = withCacheResult("strict-cache-test", loader);
+    finish("shared");
+    const [first, coalesced] = await Promise.all([
+      firstRequest,
+      coalescedRequest,
+    ]);
+    const cached = await withCacheResult("strict-cache-test", loader);
+
+    expect(first.status).toBe("MISS");
+    expect(coalesced.status).toBe("COALESCED");
+    expect(cached.status).toBe("HIT");
     expect(calls).toBe(1);
   });
 

@@ -4,6 +4,10 @@ const requests = vi.hoisted(() => ({ calls: 0, active: 0, maximum: 0 }));
 
 vi.mock("@/lib/cache", () => ({
   withCache: (_key: string, loader: () => Promise<unknown>) => loader(),
+  withCacheResult: async (_key: string, loader: () => Promise<unknown>) => ({
+    value: await loader(),
+    status: "MISS",
+  }),
 }));
 vi.mock("@/lib/api/http", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/http")>();
