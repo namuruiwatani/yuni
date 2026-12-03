@@ -1,5 +1,6 @@
 import { withCache } from "@/lib/cache";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
+import { createConcurrencyLimiter } from "@/lib/concurrency";
 import { ApiError, fetchJson } from "@/lib/api/http";
 import type {
   EtherscanResult,
@@ -8,6 +9,10 @@ import type {
 } from "@/types/api";
 
 const ENDPOINT = "https://api.etherscan.io/v2/api";
+export const MAX_CONCURRENT_ETHERSCAN_REQUESTS = 5;
+const limitEtherscanRequest = createConcurrencyLimiter(
+  MAX_CONCURRENT_ETHERSCAN_REQUESTS,
+);
 
 export function parseEtherscanList<T>(payload: EtherscanResult<T[]>): T[] {
   if (Array.isArray(payload.result)) return payload.result;
@@ -55,7 +60,9 @@ export function getTokenTransfers(
 ): Promise<EtherscanTokenTransfer[]> {
   const wallet = walletAddress.toLowerCase();
   return withCache(`etherscan:tokentx:${chain}:${wallet}`, () =>
-    request<EtherscanTokenTransfer>(wallet, "tokentx", chain),
+    limitEtherscanRequest(() =>
+      request<EtherscanTokenTransfer>(wallet, "tokentx", chain),
+    ),
   );
 }
 
@@ -65,6 +72,8 @@ export function getTxList(
 ): Promise<EtherscanTransaction[]> {
   const wallet = walletAddress.toLowerCase();
   return withCache(`etherscan:txlist:${chain}:${wallet}`, () =>
-    request<EtherscanTransaction>(wallet, "txlist", chain),
+    limitEtherscanRequest(() =>
+      request<EtherscanTransaction>(wallet, "txlist", chain),
+    ),
   );
 }

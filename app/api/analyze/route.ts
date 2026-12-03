@@ -1,7 +1,9 @@
+import { after } from "next/server";
 import { getRecentBuyers } from "@/lib/bitquery";
 import { getWalletSwaps } from "@/lib/bitquery-swaps";
-import { withCache } from "@/lib/cache";
+import { withStaleCache } from "@/lib/cache";
 import { DEFAULT_CHAIN, parseChain, type ChainId } from "@/lib/chains";
+import { mapWithConcurrency } from "@/lib/concurrency";
 import { paginateBuyers, parseBuyerCursor } from "@/lib/buyer-pagination";
 import {
   DEFAULT_TOKEN_ANALYSIS_WINDOW,
@@ -20,6 +22,7 @@ export const runtime = "nodejs";
 const ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/;
 const TRANSACTION_PATTERN = /^0x[0-9a-fA-F]{64}$/;
 const WALLET_SWAP_DAYS = 90;
+const MAX_CONCURRENT_WALLET_ANALYSES = 5;
 const RESPONSE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 type AnalyzeType = "token" | "wallet";
@@ -122,11 +125,11 @@ async function analyzeToken(
     await getRecentBuyers(tokenAddress, window, chain),
     offset,
   );
-  const results = [];
-
-  for (const walletAddress of page.buyers) {
-    results.push(await analyzeWallet(walletAddress, chain));
-  }
+  const results = await mapWithConcurrency(
+    page.buyers,
+    MAX_CONCURRENT_WALLET_ANALYSES,
+    (walletAddress) => analyzeWallet(walletAddress, chain),
+  );
 
   return {
     tokenAddress,
@@ -254,20 +257,30 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     if (type === "token") {
-      const result = await withCache(
+      const cached = await withStaleCache(
         `analyze:token:${chain}:${normalizedAddress}:${window}:${offset}`,
         () => analyzeToken(normalizedAddress, chain, window, offset),
         RESPONSE_CACHE_TTL_MS,
+        RESPONSE_CACHE_TTL_MS,
+        (task) => after(task),
       );
-      return Response.json({ type, chain, ...result });
+      return Response.json(
+        { type, chain, ...cached.value },
+        { headers: { "X-Cache": cached.status } },
+      );
     }
 
-    const result = await withCache(
+    const cached = await withStaleCache(
       `analyze:wallet:${chain}:${normalizedAddress}`,
       () => analyzeWallet(normalizedAddress, chain),
       RESPONSE_CACHE_TTL_MS,
+      RESPONSE_CACHE_TTL_MS,
+      (task) => after(task),
     );
-    return Response.json({ type, chain, ...result });
+    return Response.json(
+      { type, chain, ...cached.value },
+      { headers: { "X-Cache": cached.status } },
+    );
   } catch (error) {
     return errorResponse(error);
   }
