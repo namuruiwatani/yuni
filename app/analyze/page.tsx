@@ -9,6 +9,8 @@ import {
 } from "@/lib/discovery";
 import type { WalletFlag } from "@/types";
 
+export const dynamic = "force-dynamic";
+
 type SearchParams = {
   address?: string | string[];
   type?: string | string[];
