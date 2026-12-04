@@ -137,6 +137,11 @@ export function getWalletSwaps(
     endpoint: `${ENDPOINT}#WalletDexSwaps`,
     address: wallet,
     chain,
+    metric: {
+      provider: "bitquery",
+      operation: "wallet_swaps",
+      rowCount: (events) => events.length,
+    },
     loader: async () =>
       parseWalletSwaps(await queryWalletSwaps(wallet, since, chain), wallet),
   });

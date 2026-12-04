@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  BUYER_DISCOVERY_PAGE_SIZE,
   BUYER_PAGE_SIZE,
+  collectUniqueBuyers,
+  MAX_BUYER_DISCOVERY_ROWS,
   MAX_ANALYZED_BUYERS,
   paginateBuyers,
   parseBuyerCursor,
@@ -17,6 +20,14 @@ function buyers(count: number): RecentBuyer[] {
     { length: count },
     (_, index) => `0x${index.toString(16).padStart(40, "0")}` as RecentBuyer,
   );
+}
+
+function discovery(
+  list: RecentBuyer[],
+  scannedTradeRows = list.length,
+  discoveryCapped = false,
+) {
+  return { buyers: list, scannedTradeRows, discoveryCapped };
 }
 
 describe("token discovery windows", () => {
@@ -44,7 +55,7 @@ describe("token discovery windows", () => {
 
 describe("buyer cursor pagination", () => {
   it("returns the first 20 buyers and a cursor for page two", () => {
-    const page = paginateBuyers(buyers(45), 0);
+    const page = paginateBuyers(discovery(buyers(45)), 0);
     expect(page.buyers).toHaveLength(BUYER_PAGE_SIZE);
     expect(page.buyers[0]).toBe(buyers(1)[0]);
     expect(page.cursor).toBe("20");
@@ -52,14 +63,14 @@ describe("buyer cursor pagination", () => {
   });
 
   it("returns the second page and a cursor for page three", () => {
-    const page = paginateBuyers(buyers(45), 20);
+    const page = paginateBuyers(discovery(buyers(45)), 20);
     expect(page.buyers).toHaveLength(20);
     expect(page.buyers[0]).toBe(buyers(45)[20]);
     expect(page.cursor).toBe("40");
   });
 
   it("returns the final page and stops at the 60-wallet safety cap", () => {
-    const page = paginateBuyers(buyers(80), 40);
+    const page = paginateBuyers(discovery(buyers(80)), 40);
     expect(page.buyers).toHaveLength(20);
     expect(page.cursor).toBeNull();
     expect(page.limitReached).toBe(true);
@@ -68,7 +79,7 @@ describe("buyer cursor pagination", () => {
   });
 
   it("does not report the cap when discovery found fewer than 60", () => {
-    const page = paginateBuyers(buyers(39), 20);
+    const page = paginateBuyers(discovery(buyers(39)), 20);
     expect(page.buyers).toHaveLength(19);
     expect(page.cursor).toBeNull();
     expect(page.limitReached).toBe(false);
@@ -80,5 +91,47 @@ describe("buyer cursor pagination", () => {
 
   it("starts at zero when no cursor is supplied", () => {
     expect(parseBuyerCursor(undefined)).toBe(0);
+  });
+
+  it("paginates Bitquery trade rows and deduplicates wallets across pages", async () => {
+    const firstBuyer = buyers(1)[0];
+    const remaining = buyers(BUYER_PAGE_SIZE).slice(1);
+    const offsets: number[] = [];
+    const result = await collectUniqueBuyers(async (offset, limit) => {
+      offsets.push(offset);
+      if (offset === 0) {
+        return {
+          buyers: Array.from({ length: limit }, () => firstBuyer),
+          tradeCount: limit,
+        };
+      }
+      return { buyers: [firstBuyer, ...remaining], tradeCount: 20 };
+    }, BUYER_PAGE_SIZE);
+
+    expect(offsets).toEqual([0, BUYER_DISCOVERY_PAGE_SIZE]);
+    expect(result.buyers).toHaveLength(BUYER_PAGE_SIZE);
+    expect(result.buyers[0]).toBe(firstBuyer);
+    expect(result.scannedTradeRows).toBe(BUYER_DISCOVERY_PAGE_SIZE + 20);
+    expect(result.discoveryCapped).toBe(false);
+  });
+
+  it("reports when the trade-row safety cap prevents reaching the target", async () => {
+    let calls = 0;
+    const result = await collectUniqueBuyers(
+      async (_offset, limit) => {
+        calls += 1;
+        return {
+          buyers: Array.from({ length: limit }, () => buyers(1)[0]),
+          tradeCount: limit,
+        };
+      },
+      2,
+      MAX_BUYER_DISCOVERY_ROWS,
+    );
+
+    expect(calls).toBe(MAX_BUYER_DISCOVERY_ROWS / BUYER_DISCOVERY_PAGE_SIZE);
+    expect(result.scannedTradeRows).toBe(MAX_BUYER_DISCOVERY_ROWS);
+    expect(result.buyers).toHaveLength(1);
+    expect(result.discoveryCapped).toBe(true);
   });
 });

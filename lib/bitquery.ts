@@ -1,4 +1,9 @@
 import { withObservedCache } from "@/lib/observability";
+import {
+  collectUniqueBuyers,
+  MAX_ANALYZED_BUYERS,
+  type BuyerDiscoveryResult,
+} from "@/lib/buyer-pagination";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS, type ChainId } from "@/lib/chains";
 import {
   getDiscoverySince,
@@ -14,7 +19,29 @@ import type {
 } from "@/types/api";
 
 const ENDPOINT = "https://streaming.bitquery.io/graphql";
-const BUYERS_QUERY = `query RecentTokenBuyers($token: String!, $since: DateTime!) { EVM(network: eth) { DEXTrades(limit: {count: 500}, orderBy: {descending: Block_Time}, where: {Block: {Time: {since: $since}}, Trade: {Buy: {Currency: {SmartContract: {is: $token}}}}}) { Block { Time Number } Transaction { Hash From } Trade { Buy { Amount Currency { Symbol SmartContract } } Sell { Amount Buyer Currency { Symbol SmartContract } } } } } }`;
+export const BUYERS_QUERY = `query RecentTokenBuyers($token: String!, $since: DateTime!, $offset: Int!, $count: Int!) {
+  EVM(network: eth) {
+    DEXTrades(
+      limit: { count: $count, offset: $offset }
+      orderBy: [
+        { descending: Block_Time }
+        { descending: Transaction_Index }
+        { descending: Trade_Index }
+      ]
+      where: {
+        Block: { Time: { since: $since } }
+        Trade: { Buy: { Currency: { SmartContract: { is: $token } } } }
+      }
+    ) {
+      Block { Time Number }
+      Transaction { Hash From }
+      Trade {
+        Buy { Amount Currency { Symbol SmartContract } }
+        Sell { Amount Buyer Currency { Symbol SmartContract } }
+      }
+    }
+  }
+}`;
 const HISTORY_QUERY = `query WalletTokenHistory($wallet: String!, $token: String!) { EVM(network: eth) { DEXTrades(limit: {count: 1000}, orderBy: {ascending: Block_Time}, where: {Transaction: {From: {is: $wallet}}, any: [{Trade: {Sell: {Currency: {SmartContract: {is: $token}}}}}, {Trade: {Buy: {Currency: {SmartContract: {is: $token}}}}}]}) { Block { Time Number } Transaction { Hash From } Trade { Buy { Amount Currency { Symbol SmartContract } } Sell { Amount Buyer Currency { Symbol SmartContract } } } } } }`;
 
 function forChain(queryText: string, chain: ChainId): string {
@@ -35,14 +62,14 @@ function parseTrades(payload: BitqueryResponse): BitqueryTrade[] {
   return payload.data?.EVM?.DEXTrades ?? [];
 }
 
+export function parseBuyerRows(payload: BitqueryResponse): RecentBuyer[] {
+  return parseTrades(payload).map(
+    (trade) => trade.Transaction.From.toLowerCase() as RecentBuyer,
+  );
+}
+
 export function parseRecentBuyers(payload: BitqueryResponse): RecentBuyer[] {
-  return [
-    ...new Set(
-      parseTrades(payload).map(
-        (trade) => trade.Transaction.From.toLowerCase() as RecentBuyer,
-      ),
-    ),
-  ];
+  return [...new Set(parseBuyerRows(payload))];
 }
 
 export function parseWalletHistory(
@@ -73,7 +100,7 @@ export function parseWalletHistory(
 
 async function query<T>(
   queryText: string,
-  variables: Record<string, string>,
+  variables: Record<string, string | number>,
 ): Promise<T> {
   const key = process.env.BITQUERY_API_KEY;
   if (!key)
@@ -93,7 +120,8 @@ export function getRecentBuyers(
   tokenAddress: string,
   timeWindow: TokenAnalysisWindow | number,
   chain: ChainId = DEFAULT_CHAIN,
-): Promise<RecentBuyer[]> {
+  targetUniqueBuyers = MAX_ANALYZED_BUYERS,
+): Promise<BuyerDiscoveryResult> {
   const hours =
     typeof timeWindow === "number"
       ? timeWindow
@@ -106,19 +134,30 @@ export function getRecentBuyers(
       ? new Date(Date.now() - hours * 3_600_000).toISOString()
       : getDiscoverySince(timeWindow);
   const token = tokenAddress.toLowerCase();
-  return withObservedCache({
-    cacheKey: `bitquery:buyers:${chain}:${token}:${windowKey}`,
-    endpoint: `${ENDPOINT}#RecentTokenBuyers`,
-    address: token,
-    chain,
-    loader: async () =>
-      parseRecentBuyers(
-        await query<BitqueryResponse>(forChain(BUYERS_QUERY, chain), {
-          token,
-          since,
-        }),
-      ),
-  });
+
+  return collectUniqueBuyers(async (offset, count) => {
+    const rows = await withObservedCache({
+      cacheKey: `bitquery:buyers:${chain}:${token}:${windowKey}:${offset}:${count}`,
+      endpoint: `${ENDPOINT}#RecentTokenBuyers`,
+      address: token,
+      chain,
+      metric: {
+        provider: "bitquery",
+        operation: "buyer_discovery",
+        rowCount: (value: RecentBuyer[]) => value.length,
+      },
+      loader: async () =>
+        parseBuyerRows(
+          await query<BitqueryResponse>(forChain(BUYERS_QUERY, chain), {
+            token,
+            since,
+            offset,
+            count,
+          }),
+        ),
+    });
+    return { buyers: rows, tradeCount: rows.length };
+  }, targetUniqueBuyers);
 }
 
 export function getWalletTokenHistory(
