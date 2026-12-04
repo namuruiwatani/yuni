@@ -4,7 +4,12 @@ import { getWalletSwaps } from "@/lib/bitquery-swaps";
 import { withStaleCache } from "@/lib/cache";
 import { DEFAULT_CHAIN, parseChain, type ChainId } from "@/lib/chains";
 import { mapWithConcurrency } from "@/lib/concurrency";
-import { paginateBuyers, parseBuyerCursor } from "@/lib/buyer-pagination";
+import {
+  BUYER_PAGE_SIZE,
+  MAX_ANALYZED_BUYERS,
+  paginateBuyers,
+  parseBuyerCursor,
+} from "@/lib/buyer-pagination";
 import {
   DEFAULT_TOKEN_ANALYSIS_WINDOW,
   parseTokenAnalysisWindow,
@@ -122,8 +127,12 @@ async function analyzeToken(
   window: TokenAnalysisWindow,
   offset: number,
 ) {
+  const targetUniqueBuyers = Math.min(
+    offset + BUYER_PAGE_SIZE + 1,
+    MAX_ANALYZED_BUYERS,
+  );
   const page = paginateBuyers(
-    await getRecentBuyers(tokenAddress, window, chain),
+    await getRecentBuyers(tokenAddress, window, chain, targetUniqueBuyers),
     offset,
   );
   const results = await mapWithConcurrency(
@@ -140,6 +149,8 @@ async function analyzeToken(
     nextCursor: page.cursor,
     totalBuyersFound: page.totalBuyersFound,
     limitReached: page.limitReached,
+    discoveryCapped: page.discoveryCapped,
+    scannedTradeRows: page.scannedTradeRows,
   };
 }
 

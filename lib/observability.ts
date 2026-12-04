@@ -1,4 +1,8 @@
-import { withCacheResult } from "@/lib/cache";
+import {
+  recordProviderCoverage,
+  withCacheResult,
+  type CoverageOutcome,
+} from "@/lib/cache";
 import { errorDetails, logger } from "@/lib/logger";
 import type { ChainId } from "@/lib/chains";
 
@@ -7,6 +11,11 @@ type ObservedCacheOptions<T> = {
   endpoint: string;
   address: string;
   chain: ChainId;
+  metric?: {
+    provider: "bitquery" | "etherscan";
+    operation: string;
+    rowCount: (value: T) => number;
+  };
   loader: () => Promise<T>;
 };
 
@@ -15,6 +24,7 @@ export async function withObservedCache<T>({
   endpoint,
   address,
   chain,
+  metric,
   loader,
 }: ObservedCacheOptions<T>): Promise<T> {
   const startedAt = performance.now();
@@ -30,6 +40,10 @@ export async function withObservedCache<T>({
       },
     );
     cacheStatus = result.status;
+    if (metric && cacheStatus === "MISS") {
+      const rows = Math.max(0, metric.rowCount(result.value));
+      reportCoverage(metric, chain, rows === 0 ? "empty" : "success", rows);
+    }
     logger.info(
       {
         endpoint,
@@ -42,6 +56,9 @@ export async function withObservedCache<T>({
     );
     return result.value;
   } catch (error) {
+    if (metric && cacheStatus === "MISS") {
+      reportCoverage(metric, chain, "error", 0);
+    }
     logger.error(
       {
         endpoint,
@@ -55,4 +72,25 @@ export async function withObservedCache<T>({
     );
     throw error;
   }
+}
+
+function reportCoverage(
+  metric: Pick<
+    NonNullable<ObservedCacheOptions<unknown>["metric"]>,
+    "provider" | "operation"
+  >,
+  chain: ChainId,
+  outcome: CoverageOutcome,
+  rows: number,
+) {
+  void recordProviderCoverage(
+    { provider: metric.provider, operation: metric.operation, chain },
+    outcome,
+    rows,
+  ).catch((error) => {
+    logger.warn(
+      { chain, operation: metric.operation, error: errorDetails(error) },
+      "provider_coverage_metric_failed",
+    );
+  });
 }
