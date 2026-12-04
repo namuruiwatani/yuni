@@ -1,0 +1,19 @@
+{
+  "datasetType": "synthetic-rule-conformance",
+  "note": "These cases are generated to exercise YUNI's documented rules. They are not real wallet histories and do not estimate predictive accuracy.",
+  "cases": [
+    { "id": "quick-profitable", "expectedFlag": "red", "holdSeconds": 3600, "buyPriceUsd": 100, "sellPriceUsd": 115 },
+    { "id": "quick-no-price", "expectedFlag": "red", "holdSeconds": 7200, "buyPriceUsd": null, "sellPriceUsd": null },
+    { "id": "intraday-loss", "expectedFlag": "red", "holdSeconds": 43200, "buyPriceUsd": 100, "sellPriceUsd": 65 },
+    { "id": "three-hour-boundary", "expectedFlag": "yellow", "holdSeconds": 10800, "buyPriceUsd": 100, "sellPriceUsd": 110 },
+    { "id": "one-day-loss-boundary", "expectedFlag": "yellow", "holdSeconds": 86400, "buyPriceUsd": 100, "sellPriceUsd": 40 },
+    { "id": "two-day-profit", "expectedFlag": "yellow", "holdSeconds": 172800, "buyPriceUsd": 100, "sellPriceUsd": 130 },
+    { "id": "long-flat", "expectedFlag": "yellow", "holdSeconds": 345600, "buyPriceUsd": 100, "sellPriceUsd": 100 },
+    { "id": "long-loss", "expectedFlag": "yellow", "holdSeconds": 432000, "buyPriceUsd": 100, "sellPriceUsd": 80 },
+    { "id": "long-unpriced", "expectedFlag": "yellow", "holdSeconds": 518400, "buyPriceUsd": null, "sellPriceUsd": null },
+    { "id": "four-day-profit", "expectedFlag": "green", "holdSeconds": 345601, "buyPriceUsd": 100, "sellPriceUsd": 120 },
+    { "id": "seven-day-profit", "expectedFlag": "green", "holdSeconds": 604800, "buyPriceUsd": 100, "sellPriceUsd": 150 },
+    { "id": "five-day-small-profit", "expectedFlag": "green", "holdSeconds": 432000, "buyPriceUsd": 100, "sellPriceUsd": 101 },
+    { "id": "open-position", "expectedFlag": "unknown", "holdSeconds": null, "buyPriceUsd": 100, "sellPriceUsd": null }
+  ]
+}

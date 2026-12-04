@@ -104,3 +104,16 @@ The reason reports the duration and P&L used by the heuristic, but should not be
 - `unknown` when there is no completed pair.
 
 These tests verify the function's contract on prepared examples; they do not validate accuracy against labeled real-world wallets. Thresholds are explainable heuristic settings, not a statistical model.
+
+### Labeled synthetic rule-conformance evaluation
+
+`docs/samples/heuristic-evaluation.json` contains 13 **synthetic** labeled scenarios designed to exercise the documented boundaries: three red, six yellow, three green, and one unknown. `lib/heuristic-evaluation.ts` builds a confusion matrix by comparing each expected label with `scoreWallet()`; `lib/heuristic-evaluation.test.ts` asserts the matrix remains diagonal for this fixture:
+
+| Expected label | Predicted red | Predicted yellow | Predicted green | Predicted unknown |
+| -------------- | ------------: | ---------------: | --------------: | ----------------: |
+| Red (3)        |             3 |                0 |               0 |                 0 |
+| Yellow (6)     |             0 |                6 |               0 |                 0 |
+| Green (3)      |             0 |                0 |               3 |                 0 |
+| Unknown (1)    |             0 |                0 |               0 |                 1 |
+
+This 13/13 result is a **rule-conformance check on hand-constructed synthetic data**, not an estimate of predictive accuracy, precision, recall, or real-wallet behavior. No labeled real-world wallet histories are included. A meaningful real-world evaluation would require a documented, privacy-safe dataset with independently reviewed labels and an agreed definition of what each flag is meant to classify.
