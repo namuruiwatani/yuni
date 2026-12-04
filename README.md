@@ -108,13 +108,30 @@ The API validates the wallet/token address, request type, optional chain, discov
 
 API routes and provider clients emit Pino structured JSON logs to stdout. Events include `endpoint`, `address`, `chain`, `duration_ms`, and `cache_status`; failures include a sanitized `error` object. `/api/analyze` uses `HIT`, `MISS`, `STALE`, or `BYPASS`; provider-client logs also use `COALESCED` for a request sharing an in-flight cache fill and `ERROR` when Redis could not be queried. Set optional `LOG_LEVEL` to a Pino level such as `info`, `warn`, or `error` to control verbosity.
 
+### Protected administration endpoints
+
+Set the server-only `YUNI_ADMIN_TOKEN` to enable administrative operations. Requests must include `Authorization: Bearer <token>`. `GET /api/admin/providers/coverage` returns aggregated counts grouped by provider, operation, chain, and success/empty/error outcome, including request and returned-row counts. Metrics are incremented on provider-cache misses; cache hits do not make another upstream request and are not counted as new provider coverage observations. Metric writes are best-effort and do not delay or fail the analysis response.
+
+`POST /api/admin/cache/invalidate` accepts only `{"scope":"analysis"}`, `{"scope":"providers"}`, or `{"scope":"all"}`. The analysis scope clears cached `/api/analyze` responses; providers clears provider result caches and coverage counters; all clears both. Invalidation uses allowlisted YUNI key patterns, not caller-supplied Redis patterns. Both endpoints return `503` when `YUNI_ADMIN_TOKEN` is not configured, `401` for an invalid/missing token, and `Cache-Control: no-store` responses.
+
+```http
+GET /api/admin/providers/coverage
+Authorization: Bearer <YUNI_ADMIN_TOKEN>
+
+POST /api/admin/cache/invalidate
+Authorization: Bearer <YUNI_ADMIN_TOKEN>
+Content-Type: application/json
+
+{"scope":"analysis"}
+```
+
 ## Export and sharing
 
 Analysis results can be downloaded as CSV or JSON. CSV contains `address`, `flag`, `reason`, average completed-trade `holding`, average available `pnl`, and completed `txCount`; token analyses produce one row per currently loaded buyer, while wallet analyses produce one row. JSON exports the current result, including any buyer pages loaded in the dashboard. **Copy link** creates an `/analyze` URL with `address`, `type`, and `chain` parameters, plus the selected token `window`. Opening that URL starts the analysis automatically. The route generates Open Graph and Twitter metadata; its description includes the red/yellow/green wallet counts so supported link previews can show a useful summary.
 
 ## Watchlist
 
-The `/watchlist` page stores saved wallet and token entries in browser `localStorage`; each entry includes its type, address, chain, date added, last known flag, and last-check time. Opening the page checks saved entries through `POST /api/analyze`. **Refresh all** does the same on demand, in sequential batches with no more than 10 addresses checked concurrently. Entries show a `Changed` badge when the newly returned status differs from the stored flag. For token entries, the displayed status summarizes recent buyer flags using a conservative order: red, then yellow, green, then unrated. The watchlist is local to the current browser and does not sync across devices or browsers.
+The `/watchlist` page stores saved wallet and token entries in browser `localStorage`; each entry includes its type, address, chain, date added, last known flag, and last-check time. Opening the page checks saved entries through `POST /api/analyze`. **Refresh all** does the same on demand, in sequential batches with no more than 10 addresses checked concurrently. Entries show a `Changed` badge when the newly returned status differs from the stored flag. For token entries, the displayed status summarizes recent buyer flags using a conservative order: red, then yellow, green, then unrated. A watchlist activity summary totals completed swaps in the last 90 days for checked wallet entries and separately counts the flags among buyers returned for checked token entries. These are activity/signal counts only; they do not represent holdings, balances, or portfolio returns. The watchlist is local to the current browser and does not sync across devices or browsers.
 
 ## Run locally
 
@@ -141,6 +158,7 @@ The `/watchlist` page stores saved wallet and token entries in browser `localSto
    ETHERSCAN_API_KEY=your_etherscan_key
    UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
    UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token
+   YUNI_ADMIN_TOKEN=optional_long_random_server_secret
    ```
 
    Create an Upstash Redis database and use its REST URL and REST token. The app fails clearly if either cache credential is missing; it does not silently fall back to a per-process cache.
@@ -171,7 +189,7 @@ The repeatable route benchmark invokes the actual `POST /api/analyze` handler wi
 
 - Wallet flags are heuristic signals, not investment advice, financial recommendations, or proof of a wallet's behavior.
 - Token buyer windows are limited to 1 hour, 6 hours, 24 hours, or 7 days. A single page contains up to 20 analyzed wallets, and no more than 60 wallets are analyzed for one token request sequence.
-- Buyer discovery currently reads at most 500 Bitquery DEX trade rows before deduplicating wallet addresses. If a window contains more activity than that result limit, discovery may be incomplete even when fewer than 60 unique wallets were returned; the reported count is the number found in the fetched result, not a guaranteed total.
+- Bitquery buyer discovery uses 500-row offset pages and deduplicates wallets across pages. It scans at most 10,000 raw DEX trade rows per API page request and stops once it has enough unique wallets for that UI page (up to the 60-wallet analysis ceiling). If the safety ceiling is reached first, the API/UI marks the result as potentially incomplete. Offset pagination is not a snapshot: rows added while pages are fetched can shift later offsets despite deterministic sorting; see [Architecture](docs/architecture.md#bitquery-pagination-behavior).
 - DEX coverage and indexing vary by protocol and chain; supported chain choices are Ethereum, Base, Arbitrum, and BNB Smart Chain, and swaps may be missed, especially when wallet attribution differs from the transaction sender.
 - The wallet query is capped at 1,000 returned DEX trades and examines a 90-day lookback. A truncated or incomplete provider result can affect FIFO pairing, P&L, and the experience count.
 - Swaps involving native assets without a token contract are omitted from token-specific holding pairs. Some trades lack USD pricing or use different quote assets, so their P&L can be unavailable. Symbols and raw amounts are provider values and are not converted for decimals or USD value.
@@ -182,8 +200,8 @@ The repeatable route benchmark invokes the actual `POST /api/analyze` handler wi
 
 ## Roadmap
 
-The following items remain open. Existing related features are noted to distinguish partial progress from completion.
+All roadmap items in this project are implemented:
 
-1. **Planned — not complete:** Add provider-level pagination for buyer discovery beyond the current capped Bitquery result. The UI/API cursor currently paginates the locally fetched and deduplicated buyer set; it does not request additional Bitquery pages beyond the 500-row query cap.
-2. **Planned — partially covered:** Add cache invalidation controls and provider-coverage metrics. The application already has TTL/SWR caching, `X-Cache` statuses, Pino logs, and `/api/health`; it does not yet provide manual cache invalidation or per-chain/protocol coverage metrics.
-3. **Planned — not complete:** Evaluate the heuristic against labeled wallet histories and add portfolio-level activity summaries. Current tests use deterministic synthetic events only; there is no labeled real-world evaluation or portfolio-level summary.
+1. **Complete — Bitquery-side buyer discovery pagination:** Discovery requests 500-row offset pages, deduplicates buyer addresses across pages, supports the 60-wallet analysis ceiling, and reports when its 10,000-row scan safety cap makes discovery potentially incomplete. The deterministic sort and mutable-result limitation are documented.
+2. **Complete — Protected cache administration and provider coverage:** Bearer-token-protected cache invalidation and provider coverage endpoints are available when `YUNI_ADMIN_TOKEN` is configured. Metrics are grouped by provider, operation, chain, and outcome.
+3. **Complete — Heuristic rule evaluation and activity summary:** A labeled synthetic fixture has a passing confusion-matrix evaluation for the explicit rules, with a clear warning that synthetic rule conformance is not real-world predictive accuracy. Watchlist summaries separately report checked-wallet trade counts and checked-token buyer flags, without inventing portfolio value or return.

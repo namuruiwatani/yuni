@@ -28,9 +28,10 @@ ETHERSCAN_API_KEY=your_etherscan_key
 UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
 UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token
 LOG_LEVEL=info
+YUNI_ADMIN_TOKEN=optional_long_random_server_secret
 ```
 
-Do not add real keys to Git, the README, test fixtures, or `NEXT_PUBLIC_` variables. `.env.local` is for the local server only.
+`YUNI_ADMIN_TOKEN` is optional for normal analysis; set it to a long random value to enable protected admin endpoints. Do not add real keys or tokens to Git, the README, test fixtures, or `NEXT_PUBLIC_` variables. `.env.local` is for the local server only.
 
 Start the application:
 
@@ -58,7 +59,7 @@ npm run build
 
 `npm run benchmark:analysis` runs a controlled local benchmark of `/api/analyze` with mocked provider latency. It does not call live APIs and must not be presented as a production SLA.
 
-When changing the heuristic, add tests in `lib/heuristics.test.ts`. For response parsing, use fixtures from `docs/samples/`; test API and cache behavior with the relevant tests in `lib/api/` and `lib/cache.test.ts`.
+When changing the heuristic, add boundary tests in `lib/heuristics.test.ts` and keep the synthetic labeled rule-conformance fixture in `docs/samples/heuristic-evaluation.json` synchronized. Do not describe that fixture as real-world predictive accuracy. For response parsing, use fixtures from `docs/samples/`; test API and cache behavior with the relevant tests in `lib/api/` and `lib/cache.test.ts`.
 
 ## How to add a chain
 
@@ -93,6 +94,8 @@ Supported chains are an allowlist in `lib/chains.ts`; the internal key is `Chain
 5. **Connect the client to API orchestration.** Update `app/api/analyze/route.ts` or a dedicated API module. State the exact condition for selecting the source. Do not hide one provider's error behind an automatic fallback if the fallback has different semantics: the current Etherscan proxy is selected after a successful empty Bitquery swaps response, not after an arbitrary Bitquery error.
 6. **Test parsing and behavior.** Add a safe sample response under `docs/samples/` and parser unit tests for empty responses, valid responses, malformed data, and provider errors. Also test cache/queue/API behavior for the new path. Fixtures must be synthetic or sanitized to remove secrets and personal data.
 7. **Update observability and documentation.** Logs should include `endpoint`, `address`, `chain`, `duration_ms`, and `cache_status`; errors should include a normalized `error`. Update the health check if the provider should be considered critical to service health. Update the README and relevant architecture/heuristic documentation.
+
+Provider clients that use `withObservedCache()` should supply the provider, operation name, and row-count function so cache-miss results contribute to the protected coverage aggregate. These metrics are best-effort and must not turn an otherwise successful provider request into an error. Admin cache invalidation scopes must remain allowlisted in `lib/cache.ts`; never accept a Redis key pattern from a request.
 
 ## Change and pull request guidelines
 
