@@ -57,6 +57,8 @@ type TokenResponse = {
   nextCursor: string | null;
   totalBuyersFound: number;
   limitReached: boolean;
+  discoveryCapped: boolean;
+  scannedTradeRows: number;
 };
 
 type WalletResponse = WalletResult & { type: "wallet"; chain: ChainId };
@@ -428,6 +430,15 @@ function TokenPagination({
         >
           The 60-wallet analysis cap has been reached. Additional discovered
           buyers, if any, were not analyzed.
+        </p>
+      )}
+      {data.discoveryCapped && (
+        <p
+          role="status"
+          className="rounded-lg border border-amber-300/20 bg-amber-300/5 px-3 py-2 text-xs leading-relaxed text-amber-100"
+        >
+          Discovery scanned {data.scannedTradeRows.toLocaleString()} trade rows
+          and reached its safety cap. This result may omit additional buyers.
         </p>
       )}
       {error && (
@@ -1144,6 +1155,8 @@ export function Dashboard({
           nextCursor: page.nextCursor,
           totalBuyersFound: page.totalBuyersFound,
           limitReached: page.limitReached,
+          discoveryCapped: page.discoveryCapped,
+          scannedTradeRows: page.scannedTradeRows,
         };
       });
     } catch (caught) {

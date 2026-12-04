@@ -9,6 +9,18 @@ import { SUPPORTED_CHAINS } from "@/lib/chains";
 import type { WalletFlag } from "@/types";
 
 type SortMode = "newest" | "oldest" | "flag";
+type CurrentActivity =
+  | { kind: "wallet"; completedTrades90d: number }
+  | {
+      kind: "token";
+      analyzedBuyers: number;
+      flags: Record<WalletFlag, number>;
+    };
+
+interface CurrentAnalysis {
+  flag: WalletFlag;
+  activity: CurrentActivity;
+}
 
 const flagStyles: Record<WalletFlag, string> = {
   green: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
@@ -39,7 +51,9 @@ function summarizeTokenFlag(buyers: unknown): WalletFlag {
   return "unknown";
 }
 
-async function fetchCurrentFlag(item: WatchlistItem): Promise<WalletFlag> {
+async function fetchCurrentAnalysis(
+  item: WatchlistItem,
+): Promise<CurrentAnalysis> {
   const response = await fetch("/api/analyze", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -71,13 +85,37 @@ async function fetchCurrentFlag(item: WatchlistItem): Promise<WalletFlag> {
   const result = payload as {
     type?: string;
     flag?: WalletFlag;
+    completedTrades90d?: number;
     buyers?: unknown;
   };
   if (item.type === "wallet") {
     if (!result.flag) throw new Error("No wallet flag was returned.");
-    return result.flag;
+    return {
+      flag: result.flag,
+      activity: {
+        kind: "wallet",
+        completedTrades90d:
+          typeof result.completedTrades90d === "number"
+            ? result.completedTrades90d
+            : 0,
+      },
+    };
   }
-  return summarizeTokenFlag(result.buyers);
+  const buyerRows = Array.isArray(result.buyers) ? result.buyers : [];
+  const flags: Record<WalletFlag, number> = {
+    red: 0,
+    yellow: 0,
+    green: 0,
+    unknown: 0,
+  };
+  for (const buyer of buyerRows) {
+    const flag = (buyer as { flag?: WalletFlag }).flag;
+    if (flag && flag in flags) flags[flag] += 1;
+  }
+  return {
+    flag: summarizeTokenFlag(buyerRows),
+    activity: { kind: "token", analyzedBuyers: buyerRows.length, flags },
+  };
 }
 
 function FlagBadge({ flag }: { flag: WalletFlag }) {
@@ -104,6 +142,9 @@ export function WatchlistPage() {
   const [currentFlags, setCurrentFlags] = useState<Record<string, WalletFlag>>(
     {},
   );
+  const [currentActivity, setCurrentActivity] = useState<
+    Record<string, CurrentActivity>
+  >({});
   const [changed, setChanged] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const initialRefreshStarted = useRef(false);
@@ -125,14 +166,23 @@ export function WatchlistPage() {
             batch.map(async (item) => {
               const key = itemKey(item);
               try {
-                const flag = await fetchCurrentFlag(item);
-                setCurrentFlags((current) => ({ ...current, [key]: flag }));
+                const analysis = await fetchCurrentAnalysis(item);
+                setCurrentFlags((current) => ({
+                  ...current,
+                  [key]: analysis.flag,
+                }));
+                setCurrentActivity((current) => ({
+                  ...current,
+                  [key]: analysis.activity,
+                }));
                 setChanged((current) => ({
                   ...current,
-                  [key]: item.lastFlag !== undefined && item.lastFlag !== flag,
+                  [key]:
+                    item.lastFlag !== undefined &&
+                    item.lastFlag !== analysis.flag,
                 }));
                 updateItem(item, {
-                  lastFlag: flag,
+                  lastFlag: analysis.flag,
                   lastCheckedAt: Date.now(),
                 });
                 setErrors((current) => {
@@ -191,6 +241,31 @@ export function WatchlistPage() {
       return right.addedAt - left.addedAt;
     });
   }, [currentFlags, items, sortMode]);
+
+  const activitySummary = useMemo(() => {
+    const summary = {
+      checkedWallets: 0,
+      walletCompletedTrades90d: 0,
+      checkedTokens: 0,
+      tokenAnalyzedBuyers: 0,
+      tokenFlags: { red: 0, yellow: 0, green: 0, unknown: 0 },
+    };
+    for (const item of items) {
+      const activity = currentActivity[itemKey(item)];
+      if (!activity) continue;
+      if (activity.kind === "wallet") {
+        summary.checkedWallets += 1;
+        summary.walletCompletedTrades90d += activity.completedTrades90d;
+      } else {
+        summary.checkedTokens += 1;
+        summary.tokenAnalyzedBuyers += activity.analyzedBuyers;
+        for (const flag of ["red", "yellow", "green", "unknown"] as const) {
+          summary.tokenFlags[flag] += activity.flags[flag];
+        }
+      }
+    }
+    return summary;
+  }, [currentActivity, items]);
 
   return (
     <main className="min-h-screen px-4 pb-16 sm:px-6">
@@ -260,6 +335,32 @@ export function WatchlistPage() {
               ? `Checking saved addresses in batches of up to 10 (${progress.done}/${progress.total}).`
               : `${items.length} saved ${items.length === 1 ? "address" : "addresses"}. Refresh checks at most 10 addresses concurrently.`}
           </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <article className="rounded-lg border border-border bg-card px-4 py-3">
+              <h2 className="text-xs font-medium">Wallet activity · 90 days</h2>
+              <p className="mt-1 text-lg font-semibold tabular-nums">
+                {activitySummary.walletCompletedTrades90d} completed trades
+              </p>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                From {activitySummary.checkedWallets} checked wallet entries;
+                this is activity, not portfolio value or return.
+              </p>
+            </article>
+            <article className="rounded-lg border border-border bg-card px-4 py-3">
+              <h2 className="text-xs font-medium">Token buyer signals</h2>
+              <p className="mt-1 text-lg font-semibold tabular-nums">
+                {activitySummary.tokenAnalyzedBuyers} analyzed buyers
+              </p>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                {activitySummary.tokenFlags.red} red ·{" "}
+                {activitySummary.tokenFlags.yellow} yellow ·{" "}
+                {activitySummary.tokenFlags.green} green ·{" "}
+                {activitySummary.tokenFlags.unknown} unrated across{" "}
+                {activitySummary.checkedTokens} checked tokens. Buyers are not
+                attributed portfolio positions.
+              </p>
+            </article>
+          </div>
         </section>
 
         {!ready ? (
