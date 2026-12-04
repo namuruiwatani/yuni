@@ -64,6 +64,11 @@ export function getTokenTransfers(
     endpoint: `${ENDPOINT}?module=account&action=tokentx`,
     address: wallet,
     chain,
+    metric: {
+      provider: "etherscan",
+      operation: "tokentx",
+      rowCount: (rows) => rows.length,
+    },
     loader: () =>
       limitEtherscanRequest(() =>
         request<EtherscanTokenTransfer>(wallet, "tokentx", chain),
@@ -81,6 +86,11 @@ export function getTxList(
     endpoint: `${ENDPOINT}?module=account&action=txlist`,
     address: wallet,
     chain,
+    metric: {
+      provider: "etherscan",
+      operation: "txlist",
+      rowCount: (rows) => rows.length,
+    },
     loader: () =>
       limitEtherscanRequest(() =>
         request<EtherscanTransaction>(wallet, "txlist", chain),

@@ -17,6 +17,7 @@ vi.mock("@/lib/etherscan", () => ({
   getTokenTransfers: providers.getTokenTransfers,
 }));
 vi.mock("@/lib/cache", () => ({
+  recordProviderCoverage: async () => undefined,
   withCache: async (_key: string, loader: () => Promise<unknown>) => loader(),
   withStaleCache: async (_key: string, loader: () => Promise<unknown>) => ({
     value: await loader(),
@@ -33,12 +34,15 @@ beforeEach(() => {
   vi.clearAllMocks();
   concurrency.active = 0;
   concurrency.maximum = 0;
-  providers.getRecentBuyers.mockResolvedValue(
-    Array.from(
-      { length: 20 },
-      (_, index) => `0x${(index + 1).toString(16).padStart(40, "0")}`,
-    ),
+  const discoveredBuyers = Array.from(
+    { length: 20 },
+    (_, index) => `0x${(index + 1).toString(16).padStart(40, "0")}`,
   );
+  providers.getRecentBuyers.mockResolvedValue({
+    buyers: discoveredBuyers,
+    scannedTradeRows: discoveredBuyers.length,
+    discoveryCapped: false,
+  });
   providers.getWalletSwaps.mockImplementation(async () => {
     concurrency.active += 1;
     concurrency.maximum = Math.max(concurrency.maximum, concurrency.active);

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const requests = vi.hoisted(() => ({ calls: 0, active: 0, maximum: 0 }));
 
 vi.mock("@/lib/cache", () => ({
+  recordProviderCoverage: async () => undefined,
   withCache: (_key: string, loader: () => Promise<unknown>) => loader(),
   withCacheResult: async (_key: string, loader: () => Promise<unknown>) => ({
     value: await loader(),

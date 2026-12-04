@@ -12,10 +12,60 @@ vi.mock("@upstash/redis", () => ({
       redisValues.set(key, value);
       return "OK";
     }
+
+    async hgetall(key: string) {
+      return (
+        (redisValues.get(key) as Record<string, number> | undefined) ?? null
+      );
+    }
+
+    async scan(_cursor: string, options: { match: string }) {
+      const expression = new RegExp(
+        `^${options.match.replace(/[.+^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*")}$`,
+      );
+      return [
+        "0",
+        [...redisValues.keys()].filter((key) => expression.test(key)),
+      ];
+    }
+
+    async del(...keys: string[]) {
+      let deleted = 0;
+      for (const key of keys) deleted += Number(redisValues.delete(key));
+      return deleted;
+    }
+
+    pipeline() {
+      const operations: Array<[string, string, number]> = [];
+      const pipeline = {
+        hincrby: (key: string, field: string, amount: number) => {
+          operations.push([key, field, amount]);
+          return pipeline;
+        },
+        exec: async () => {
+          for (const [key, field, amount] of operations) {
+            const hash =
+              (redisValues.get(key) as Record<string, number> | undefined) ??
+              {};
+            hash[field] = (hash[field] ?? 0) + amount;
+            redisValues.set(key, hash);
+          }
+          return [];
+        },
+      };
+      return pipeline;
+    }
   },
 }));
 
-import { withCacheResult, withStaleCache } from "@/lib/cache";
+import {
+  getProviderCoverage,
+  invalidateCache,
+  parseCacheInvalidationScope,
+  recordProviderCoverage,
+  withCacheResult,
+  withStaleCache,
+} from "@/lib/cache";
 
 const wait = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -100,5 +150,44 @@ describe("withStaleCache", () => {
       500,
     );
     expect(fresh).toEqual({ value: "new", status: "HIT" });
+  });
+});
+
+describe("provider coverage and scoped invalidation", () => {
+  it("aggregates request and row counts by provider, operation, chain, and outcome", async () => {
+    const metric = {
+      provider: "bitquery" as const,
+      operation: "buyer_discovery",
+      chain: "ethereum",
+    };
+    await recordProviderCoverage(metric, "success", 12);
+    await recordProviderCoverage(metric, "success", 8);
+    await recordProviderCoverage(metric, "empty", 0);
+    await recordProviderCoverage(metric, "error", 0);
+
+    expect(await getProviderCoverage()).toEqual([
+      { ...metric, outcome: "empty", requests: 1, rows: 0 },
+      { ...metric, outcome: "error", requests: 1, rows: 0 },
+      { ...metric, outcome: "success", requests: 2, rows: 20 },
+    ]);
+  });
+
+  it("accepts only analysis, providers, and all scopes", () => {
+    expect(parseCacheInvalidationScope("analysis")).toBe("analysis");
+    expect(parseCacheInvalidationScope("providers")).toBe("providers");
+    expect(parseCacheInvalidationScope("all")).toBe("all");
+    expect(parseCacheInvalidationScope("*")).toBeNull();
+    expect(parseCacheInvalidationScope({ scope: "all" })).toBeNull();
+  });
+
+  it("clears only analysis response keys for the analysis scope", async () => {
+    redisValues.set("swr:analyze:wallet:ethereum:0xabc", "response");
+    redisValues.set("etherscan:tokentx:ethereum:0xabc", "provider");
+    redisValues.set("unrelated:application:key", "keep");
+
+    expect(await invalidateCache("analysis")).toBe(1);
+    expect(redisValues.has("swr:analyze:wallet:ethereum:0xabc")).toBe(false);
+    expect(redisValues.has("etherscan:tokentx:ethereum:0xabc")).toBe(true);
+    expect(redisValues.has("unrelated:application:key")).toBe(true);
   });
 });

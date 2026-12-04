@@ -14,6 +14,19 @@ interface StaleCacheEntry<T> {
 let client: Redis | undefined;
 const staleRefreshes = new Map<string, Promise<unknown>>();
 const queuedStaleRefreshes = new Set<string>();
+const PROVIDER_COVERAGE_KEY = "yuni:metrics:provider-coverage:v1";
+
+export type CacheInvalidationScope = "analysis" | "providers" | "all";
+export type CoverageOutcome = "success" | "empty" | "error";
+
+export interface ProviderCoverageMetric {
+  provider: "bitquery" | "etherscan";
+  operation: string;
+  chain: string;
+  outcome: CoverageOutcome;
+  requests: number;
+  rows: number;
+}
 
 function getRedis(): Redis {
   if (client) return client;
@@ -196,4 +209,116 @@ export async function withCacheResult<T>(
 
   observedInFlight.set(key, request as Promise<CacheLookup<unknown>>);
   return request;
+}
+
+export async function recordProviderCoverage(
+  metric: Omit<ProviderCoverageMetric, "outcome" | "requests" | "rows">,
+  outcome: CoverageOutcome,
+  rows: number,
+): Promise<void> {
+  const keyBase = `${metric.provider}|${metric.operation}|${metric.chain}|${outcome}`;
+  try {
+    const pipeline = getRedis().pipeline();
+    pipeline.hincrby(PROVIDER_COVERAGE_KEY, `${keyBase}|requests`, 1);
+    pipeline.hincrby(
+      PROVIDER_COVERAGE_KEY,
+      `${keyBase}|rows`,
+      Math.max(0, Math.floor(rows)),
+    );
+    await pipeline.exec();
+  } catch (error) {
+    throw cacheError(error);
+  }
+}
+
+export async function getProviderCoverage(): Promise<ProviderCoverageMetric[]> {
+  try {
+    const values =
+      (await getRedis().hgetall<Record<string, string | number>>(
+        PROVIDER_COVERAGE_KEY,
+      )) ?? {};
+    const metrics = new Map<string, ProviderCoverageMetric>();
+
+    for (const [field, rawValue] of Object.entries(values)) {
+      const [provider, operation, chain, outcome, measure] = field.split("|");
+      if (
+        (provider !== "bitquery" && provider !== "etherscan") ||
+        !operation ||
+        !chain ||
+        (outcome !== "success" && outcome !== "empty" && outcome !== "error") ||
+        (measure !== "requests" && measure !== "rows")
+      ) {
+        continue;
+      }
+      const id = `${provider}|${operation}|${chain}|${outcome}`;
+      const item = metrics.get(id) ?? {
+        provider,
+        operation,
+        chain,
+        outcome,
+        requests: 0,
+        rows: 0,
+      };
+      const value = Number(rawValue);
+      if (Number.isFinite(value) && value >= 0) item[measure] = value;
+      metrics.set(id, item);
+    }
+
+    return [...metrics.values()].sort(
+      (left, right) =>
+        left.provider.localeCompare(right.provider) ||
+        left.operation.localeCompare(right.operation) ||
+        left.chain.localeCompare(right.chain) ||
+        left.outcome.localeCompare(right.outcome),
+    );
+  } catch (error) {
+    throw cacheError(error);
+  }
+}
+
+const INVALIDATION_PATTERNS: Record<CacheInvalidationScope, string[]> = {
+  analysis: ["swr:analyze:*"],
+  providers: ["bitquery:*", "etherscan:*", PROVIDER_COVERAGE_KEY],
+  all: ["swr:analyze:*", "bitquery:*", "etherscan:*", PROVIDER_COVERAGE_KEY],
+};
+
+export async function invalidateCache(
+  scope: CacheInvalidationScope,
+): Promise<number> {
+  if (!Object.hasOwn(INVALIDATION_PATTERNS, scope)) {
+    throw new RangeError("Unsupported cache invalidation scope");
+  }
+
+  try {
+    const redis = getRedis();
+    const deleted = new Set<string>();
+    for (const pattern of INVALIDATION_PATTERNS[scope]) {
+      let cursor = "0";
+      do {
+        const [nextCursor, keys] = await redis.scan(cursor, {
+          match: pattern,
+          count: 100,
+        });
+        for (const key of keys) deleted.add(key);
+        cursor = nextCursor;
+      } while (cursor !== "0");
+    }
+
+    const keys = [...deleted];
+    let deletedCount = 0;
+    for (let index = 0; index < keys.length; index += 50) {
+      deletedCount += await redis.del(...keys.slice(index, index + 50));
+    }
+    return deletedCount;
+  } catch (error) {
+    throw cacheError(error);
+  }
+}
+
+export function parseCacheInvalidationScope(
+  value: unknown,
+): CacheInvalidationScope | null {
+  return value === "analysis" || value === "providers" || value === "all"
+    ? value
+    : null;
 }
