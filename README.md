@@ -10,8 +10,6 @@ YUNI is an on-chain analytics dashboard for reviewing recent token buyers and wa
 
 ## Screenshots
 
-The images below are placeholders. Replace them with screenshots captured from the running app.
-
 ![YUNI dashboard screenshot placeholder](docs/screenshots/dashboard-placeholder.png)
 
 ![YUNI analysis results screenshot placeholder](docs/screenshots/results-placeholder.png)
